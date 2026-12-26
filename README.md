@@ -12,6 +12,7 @@
   <a href="#晨会演示">晨会演示</a>　·　
   <a href="#技术架构">技术架构</a>　·　
   <a href="#复现与验收">复现与验收</a>　·　
+  <a href="https://github.com/Josepheeeee/drivewatch/actions/workflows/ci.yml">持续集成</a>　·　
   <a href="docs/DriveWatch-试点日报.pdf">日报 PDF ↗</a>
 </p>
 
@@ -151,6 +152,7 @@ out=".runtime/eval-$(date +%Y%m%d-%H%M%S)"
 
 | 检查 | 可复核结果 |
 | --- | --- |
+| [Ubuntu 持续集成](https://github.com/Josepheeeee/drivewatch/actions/runs/51981829080) | 通过前端测试与构建、284 项 Python 测试、离线回归、Docker Compose 与 Nginx HTTPS 联调。使用临时证书验证角色与同源写入 |
 | [离线问答回归](eval/comparison.txt) | 基线账本的 34 道已知单轮题从 22 题通过提升到 34 题通过。覆盖查询范围、金额方向、证据和拒答，仅用于离线规则回归 |
 | [账本独立复算](docs/reconciliation.json) | 从原始表核对费用分项、延迟入账、转检凭证、预算上限和额外预留 |
 | [本机读请求对照](docs/BENCH.md) | 历史两轮混合读取的 P95 从 408.443 ms 降至 18.763 ms |
@@ -207,7 +209,7 @@ PROCESS_MODEL='本机模型名' PROCESS_MODEL_URL='http://127.0.0.1:11434/v1' ba
 <details>
 <summary>受控访问、权限与容器部署</summary>
 
-[Compose 配置](deploy/compose.yaml)通过 Nginx 在 `127.0.0.1:8443` 提供 HTTPS，使用 HTTP Basic 个人账号区分查看者（viewer）、复核者（reviewer）和操作员（operator）。复核记录保留账号与请求编号。容器联启尚未在本机验证，部署前请按[部署说明](docs/DEPLOY.md)检查证书、挂载权限和反向代理。
+[Compose 配置](deploy/compose.yaml)通过 Nginx 在 `127.0.0.1:8443` 提供 HTTPS，使用 HTTP Basic 个人账号区分查看者（viewer）、复核者（reviewer）和操作员（operator）。复核记录保留账号与请求编号。Ubuntu CI 使用临时凭据完成容器联调。部署前请按[部署说明](docs/DEPLOY.md)检查证书、挂载权限和反向代理。
 
 </details>
 

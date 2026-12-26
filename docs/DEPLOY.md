@@ -1,6 +1,6 @@
 # DriveWatch 单机受控部署
 
-**验证范围**　本机没有 Docker，尚未构建镜像或联启 Nginx。已检查 YAML 和 Shell 语法、依赖锁、Uvicorn 代理信任及 34 题回归判定。镜像构建、挂载权限、证书链和反向代理需要在 Linux 主机执行下文验收。此方案运行合成数据，尚未部署到企业环境。
+**验证范围**　[GitHub Actions 的 Ubuntu 验收记录](https://github.com/Josepheeeee/drivewatch/actions/runs/51981829080)已通过镜像构建、Compose 启动、Nginx HTTPS、角色授权和同源写入检查。验收使用临时证书和一次性凭据。开发机未安装 Docker，在目标主机上仍需验证实际域名、挂载权限、证书链和代理配置。此方案运行合成数据，尚未部署到企业环境。
 
 ## 入口与权限
 
