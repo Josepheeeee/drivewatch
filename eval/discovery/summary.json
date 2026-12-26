@@ -1,0 +1,57 @@
+{
+  "overall": {
+    "passed": 22,
+    "total": 34
+  },
+  "by_role": {
+    "monitor": {
+      "passed": 12,
+      "total": 17
+    },
+    "audit": {
+      "passed": 10,
+      "total": 17
+    }
+  },
+  "checks": {
+    "refusal": {
+      "passed": 0,
+      "total": 7
+    },
+    "amount_direction": {
+      "passed": 4,
+      "total": 6
+    },
+    "entity": {
+      "passed": 15,
+      "total": 17
+    },
+    "evidence": {
+      "passed": 22,
+      "total": 27
+    },
+    "tool_scope": {
+      "passed": 34,
+      "total": 34
+    }
+  },
+  "status_counts": {
+    "pass": 22,
+    "fail": 12
+  },
+  "failed_ids": [
+    "compare-quality",
+    "two-trends",
+    "prior-day",
+    "outside-line",
+    "outside-date",
+    "explicit-quote",
+    "explicit-volume",
+    "dual-review",
+    "missing-drive",
+    "quote-too-low",
+    "quote-too-high",
+    "quantity-too-high"
+  ],
+  "p95_ms": 10.961
+}

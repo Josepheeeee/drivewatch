@@ -1,0 +1,43 @@
+{
+  "overall": {
+    "passed": 34,
+    "total": 34
+  },
+  "by_role": {
+    "monitor": {
+      "passed": 17,
+      "total": 17
+    },
+    "audit": {
+      "passed": 17,
+      "total": 17
+    }
+  },
+  "checks": {
+    "refusal": {
+      "passed": 7,
+      "total": 7
+    },
+    "amount_direction": {
+      "passed": 6,
+      "total": 6
+    },
+    "entity": {
+      "passed": 17,
+      "total": 17
+    },
+    "evidence": {
+      "passed": 27,
+      "total": 27
+    },
+    "tool_scope": {
+      "passed": 34,
+      "total": 34
+    }
+  },
+  "status_counts": {
+    "pass": 34
+  },
+  "failed_ids": [],
+  "p95_ms": 45.143
+}

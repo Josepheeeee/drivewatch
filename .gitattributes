@@ -1,0 +1,8 @@
+# Preserve source and demo snapshots byte-for-byte across platforms.
+* text=auto eol=lf
+*.csv -text whitespace=cr-at-eol
+*.parquet binary
+*.xlsx binary
+*.png binary
+*.pdf binary
+docs/frontend-licenses/* -text -whitespace

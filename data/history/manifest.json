@@ -1,0 +1,36 @@
+{
+  "synthetic": true,
+  "version": 1,
+  "workers": 4,
+  "worker_count": 4,
+  "seed": 20260529,
+  "unit_count": 168910,
+  "distinct_drives": 168910,
+  "day_count": 58,
+  "start_date": "2026-04-01",
+  "end_date": "2026-05-28",
+  "window_count": 5568,
+  "device_count": 7,
+  "batch_count": 1624,
+  "defect_count": 3448,
+  "operation_count": 5,
+  "invalid_windows": 0,
+  "line_counts": {
+    "L01": 95215,
+    "L02": 73695
+  },
+  "defect_counts": {
+    "读取异常": 1429,
+    "接口异常": 816,
+    "表面划痕": 749,
+    "定位偏差": 303,
+    "振动超限": 151
+  },
+  "duckdb_version": "1.4.4",
+  "defect_rate": 2.04,
+  "shift": "08:00-16:00",
+  "window_minutes": 10,
+  "compression": "zstd",
+  "sha256": "48832e2e5ca8cb6448e602d0034f3cdb826bedf6a2b4781d5de5ee3a489dff79",
+  "file_size": 1082373
+}

@@ -1,0 +1,61 @@
+# Docker Compose v2. Linux file owners for the API and TLS proxy are distinct.
+services:
+  app:
+    build:
+      context: ..
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    stop_grace_period: 50s
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=96m,mode=1777
+    ports:
+      - "127.0.0.1:8443:8443"
+    volumes:
+      - runtime:/app/.runtime
+      - type: bind
+        source: ${DRIVEWATCH_SECRETS_DIR:?Set DRIVEWATCH_SECRETS_DIR}/drivewatch.json
+        target: /run/secrets/drivewatch.json
+        read_only: true
+        bind:
+          create_host_path: false
+  proxy:
+    image: nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    # Only this sidecar can reach Uvicorn on the app's IPv4 loopback.
+    network_mode: service:app
+    depends_on:
+      app:
+        condition: service_healthy
+        restart: true
+    user: "10002:10002"
+    entrypoint: ["nginx"]
+    command: ["-g", "daemon off;"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777
+    volumes:
+      - type: bind
+        source: ./nginx.conf
+        target: /etc/nginx/nginx.conf
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${DRIVEWATCH_SECRETS_DIR:?Set DRIVEWATCH_SECRETS_DIR}/fullchain.pem
+        target: /run/secrets/fullchain.pem
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${DRIVEWATCH_SECRETS_DIR:?Set DRIVEWATCH_SECRETS_DIR}/privkey.pem
+        target: /run/secrets/privkey.pem
+        read_only: true
+        bind:
+          create_host_path: false
+volumes:
+  runtime: {}

@@ -1,0 +1,61 @@
+{
+  "current": {
+    "time_utc": "2026-12-26T16:55:56+00:00",
+    "python": "3.12.13",
+    "platform": "Darwin",
+    "cpu_count": 8,
+    "source_sha256": "b5098f38482d36b507fa49e3f05b9da1562d7c5a5731203024ba6d1d16bb102f",
+    "history_sha256": "48832e2e5ca8cb6448e602d0034f3cdb826bedf6a2b4781d5de5ee3a489dff79",
+    "dataset_id": "916c5e2a957cc025c6a0",
+    "report_id": "DW-3d91838c8dcad78a14ef",
+    "jobs": 2748,
+    "history_rows": 168910,
+    "synthetic": true,
+    "server_workers": 1,
+    "clients": 8,
+    "wall_seconds": 0.1305,
+    "requests": 80,
+    "errors": 0,
+    "error_types": {},
+    "p50_ms": 11.109,
+    "p95_ms": 17.104,
+    "requests_per_second": 613.09,
+    "routes": {
+      "dashboard": {
+        "requests": 16,
+        "errors": 0,
+        "error_types": {},
+        "p50_ms": 10.828,
+        "p95_ms": 19.851
+      },
+      "history": {
+        "requests": 24,
+        "errors": 0,
+        "error_types": {},
+        "p50_ms": 13.879,
+        "p95_ms": 18.421
+      },
+      "reports": {
+        "requests": 16,
+        "errors": 0,
+        "error_types": {},
+        "p50_ms": 9.411,
+        "p95_ms": 16.813
+      },
+      "report": {
+        "requests": 16,
+        "errors": 0,
+        "error_types": {},
+        "p50_ms": 7.078,
+        "p95_ms": 12.674
+      },
+      "batch": {
+        "requests": 8,
+        "errors": 0,
+        "error_types": {},
+        "p50_ms": 12.009,
+        "p95_ms": 16.538
+      }
+    }
+  }
+}

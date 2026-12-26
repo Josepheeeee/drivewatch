@@ -1,0 +1,95 @@
+{
+  "ok": true,
+  "synthetic": true,
+  "currency": "CNY",
+  "as_of": "2026-05-29",
+  "counts": {
+    "jobs": 2748,
+    "first_jobs": 2652,
+    "approved_rework": 96,
+    "postings": 2746,
+    "posted_drives": 2650,
+    "delayed": 806,
+    "delay_days": {
+      "0": 1940,
+      "1": 525,
+      "2": 218,
+      "3": 63
+    },
+    "verified_csv": 7
+  },
+  "ledger": {
+    "labor": "47313.41",
+    "material": "36763.81",
+    "equipment": "20984.07",
+    "booked": "105061.29",
+    "other": "37051.44",
+    "spent": "142112.73",
+    "budget": "156000.00",
+    "balance": "13887.27"
+  },
+  "unposted": {
+    "JC-7590": "51.75",
+    "JC-7629": "57.16"
+  },
+  "referrals": [
+    {
+      "source": "SIM-L01-05290740-D07",
+      "job": "JC-7588",
+      "drive": "HD-3588",
+      "posting": "GL-7588",
+      "posted": "37.84",
+      "pending": "IMP-871",
+      "submitted": "37.84",
+      "expected": "37.84"
+    },
+    {
+      "source": "SIM-L02-05290750-WO1",
+      "job": "JC-7627",
+      "drive": "HD-3627",
+      "posting": "GL-7627",
+      "posted": "36.54",
+      "pending": "MAT-872",
+      "submitted": "13.08",
+      "expected": "13.93"
+    }
+  ],
+  "counterfactuals": {
+    "posting_date_rate": {
+      "changed_postings": 53,
+      "net_minus_booked": "67.09"
+    },
+    "round_after_sum": {
+      "changed_postings": 625,
+      "net_minus_booked": "-1.87"
+    },
+    "half_even_by_component": {
+      "changed_postings": 281,
+      "net_minus_booked": "-2.89"
+    }
+  },
+  "plan": {
+    "units": 320,
+    "old_price": "40.27",
+    "old_material": "13.93",
+    "price": "45.00",
+    "material": "18.66",
+    "old_forecast": "154999.13",
+    "old_headroom": "1000.87",
+    "forecast": "156512.73",
+    "delta": "1513.60",
+    "overrun": "512.73",
+    "ceiling": "43.39",
+    "at_ceiling_left": "2.47",
+    "next_cent_overrun": "0.73",
+    "capacity": 308,
+    "at_capacity_left": "27.27",
+    "next_drive_overrun": "17.73"
+  },
+  "if_unposted_additional_to_plan": {
+    "reserve": "108.91",
+    "forecast": "156621.64",
+    "overrun": "621.64",
+    "ceiling": "43.05"
+  }
+}

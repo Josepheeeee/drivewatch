@@ -1,0 +1,76 @@
+{
+  "synthetic": true,
+  "seed": 20260529,
+  "as_of": "2026-05-29",
+  "workdays": 40,
+  "worker_count": 3,
+  "workers": [
+    {
+      "pid": 21922,
+      "workdays": 14,
+      "drives": 944
+    },
+    {
+      "pid": 21923,
+      "workdays": 13,
+      "drives": 871
+    },
+    {
+      "pid": 21921,
+      "workdays": 13,
+      "drives": 837
+    }
+  ],
+  "counts": {
+    "budget": 1,
+    "expenses": 35,
+    "rates": 4,
+    "jobs": 2748,
+    "postings": 2746,
+    "pending": 8,
+    "large-referrals": 2
+  },
+  "approved_rework": 96,
+  "unposted": [
+    "JC-7590",
+    "JC-7629"
+  ],
+  "delayed_postings": 806,
+  "findings": {
+    "疑似重复计费": 1,
+    "同一工单金额冲突": 1,
+    "工单计费差异": 1,
+    "关联工单不存在": 1,
+    "材料报价疑似沿用旧价": 1,
+    "材料报价偏离价表": 1
+  },
+  "scenario_cny": {
+    "budget": 156000.0,
+    "other": 37051.44,
+    "booked": 105061.29,
+    "spent": 142112.73,
+    "balance": 13887.27,
+    "capacity": 308,
+    "price_ceiling": 43.39,
+    "fixed_price": 26.34,
+    "completed": 2650,
+    "remaining": 320,
+    "old_price": 40.27,
+    "price": 45.0,
+    "old_material_price": 13.93,
+    "material_price": 18.66,
+    "forecast": 156512.73,
+    "old_forecast": 154999.13,
+    "delta": 1513.6,
+    "headroom": -512.73
+  },
+  "sha256": {
+    "budget.csv": "6154970cea05dba4abcfb4eed90fb627ce81562bbc3fc6d5c5d8e5a53b320fb7",
+    "expenses.csv": "5b1bbb253a989efbf80c17184813b1673f60ba65ca2f0ad691bef40aa78d26ad",
+    "rates.csv": "45e1a89faa3666eb63170ad81e1771c60ae03f5a851d097659a603a8ac2720b5",
+    "jobs.csv": "6b1b790e18cf3251d4088413ee4cecf84e28e620a011ec45994474d77ca07c0b",
+    "postings.csv": "1e3d593b0ecdd5cb0a7927f67d7500e223fcf7fa1d302c5d00db37c6156f1bd0",
+    "pending.csv": "ba05b3bb867261c35e35197f6de640aee85f9232e123040652baa476df6be711",
+    "large-referrals.csv": "df2878d5fb69cb6d7c323b46e843cbac6a33d85d2dd00959d0e0cdaed1a4f24d"
+  }
+}

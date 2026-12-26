@@ -1,0 +1,120 @@
+{
+  "baseline": {
+    "time_utc": "2026-12-26T16:37:47+00:00",
+    "python": "3.12.13",
+    "platform": "Darwin",
+    "cpu_count": 8,
+    "source_sha256": "cc9cbe04c9d48725cb743e23939f728f76616f127fd4d236469980cfc5833df2",
+    "history_sha256": "48832e2e5ca8cb6448e602d0034f3cdb826bedf6a2b4781d5de5ee3a489dff79",
+    "dataset_id": "916c5e2a957cc025c6a0",
+    "report_id": "DW-4288c6a8ee3526cb3ec3",
+    "jobs": 2748,
+    "history_rows": 168910,
+    "synthetic": true,
+    "server_workers": 1,
+    "clients": 8,
+    "wall_seconds": 1.9369,
+    "requests": 80,
+    "errors": 0,
+    "error_types": {},
+    "p50_ms": 105.694,
+    "p95_ms": 408.443,
+    "requests_per_second": 41.3,
+    "routes": {
+      "dashboard": {
+        "requests": 16,
+        "errors": 0,
+        "error_types": {},
+        "p50_ms": 198.264,
+        "p95_ms": 1228.837
+      },
+      "history": {
+        "requests": 24,
+        "errors": 0,
+        "error_types": {},
+        "p50_ms": 171.499,
+        "p95_ms": 215.274
+      },
+      "reports": {
+        "requests": 16,
+        "errors": 0,
+        "error_types": {},
+        "p50_ms": 10.201,
+        "p95_ms": 94.724
+      },
+      "report": {
+        "requests": 16,
+        "errors": 0,
+        "error_types": {},
+        "p50_ms": 4.129,
+        "p95_ms": 46.868
+      },
+      "batch": {
+        "requests": 8,
+        "errors": 0,
+        "error_types": {},
+        "p50_ms": 97.289,
+        "p95_ms": 151.865
+      }
+    }
+  },
+  "final": {
+    "time_utc": "2026-12-26T16:39:37+00:00",
+    "python": "3.12.13",
+    "platform": "Darwin",
+    "cpu_count": 8,
+    "source_sha256": "e765388dcce8fd136fe9a676096f845fa9e629601baca39368a9314b34e37ac1",
+    "history_sha256": "48832e2e5ca8cb6448e602d0034f3cdb826bedf6a2b4781d5de5ee3a489dff79",
+    "dataset_id": "916c5e2a957cc025c6a0",
+    "report_id": "DW-4288c6a8ee3526cb3ec3",
+    "jobs": 2748,
+    "history_rows": 168910,
+    "synthetic": true,
+    "server_workers": 1,
+    "clients": 8,
+    "wall_seconds": 0.1412,
+    "requests": 80,
+    "errors": 0,
+    "error_types": {},
+    "p50_ms": 12.504,
+    "p95_ms": 18.763,
+    "requests_per_second": 566.46,
+    "routes": {
+      "dashboard": {
+        "requests": 16,
+        "errors": 0,
+        "error_types": {},
+        "p50_ms": 14.071,
+        "p95_ms": 25.022
+      },
+      "history": {
+        "requests": 24,
+        "errors": 0,
+        "error_types": {},
+        "p50_ms": 12.651,
+        "p95_ms": 18.236
+      },
+      "reports": {
+        "requests": 16,
+        "errors": 0,
+        "error_types": {},
+        "p50_ms": 11.974,
+        "p95_ms": 18.934
+      },
+      "report": {
+        "requests": 16,
+        "errors": 0,
+        "error_types": {},
+        "p50_ms": 10.596,
+        "p95_ms": 15.907
+      },
+      "batch": {
+        "requests": 8,
+        "errors": 0,
+        "error_types": {},
+        "p50_ms": 15.1,
+        "p95_ms": 18.127
+      }
+    }
+  }
+}

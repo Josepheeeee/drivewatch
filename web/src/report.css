@@ -1,0 +1,1114 @@
+.dw-zero {
+  margin: 14px 0 0;
+}
+.dw-report article.dw-review {
+  border-left: 0;
+  border-top: 1px solid var(--line);
+  padding: 15px 0 0;
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+.dw-review-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dw-review-top strong {
+  font-size: 14px;
+  flex: 1;
+}
+.dw-status,
+.dw-kind {
+  font-size: 12px;
+  display: inline-block;
+  line-height: 1.5;
+  white-space: nowrap;
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-weight: 550;
+}
+.dw-kind.monitor {
+  background: #eaf2ff;
+  color: #235cb9;
+}
+.dw-kind.audit {
+  background: #eeecff;
+  color: #52489e;
+}
+.dw-status.open {
+  background: #f1f4f9;
+  color: #596c85;
+}
+.dw-status.follow_up {
+  background: #fff3e3;
+  color: #ad5003;
+}
+.dw-status.closed {
+  background: #e5f7ef;
+  color: #007c65;
+}
+.dw-review-detail,
+.dw-note {
+  color: #536980;
+  line-height: 1.65;
+  font-size: 13px;
+  white-space: pre-line;
+  margin: 5px 0 0 48px;
+}
+.dw-note {
+  color: #284d6d;
+}
+.dw-note time {
+  margin-left: 10px;
+  color: var(--sub);
+  font-size: 11px;
+}
+.dw-edit {
+  display: grid;
+  gap: 9px;
+  margin: 12px 0 0 48px;
+  padding: 14px 16px;
+  background: #f5f8fc;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.dw-edit label span {
+  float: right;
+  font-size: 12px;
+  color: var(--sub);
+}
+.dw-edit textarea {
+  width: 100%;
+  border-radius: 7px;
+  resize: vertical;
+  min-height: 68px;
+  padding: 10px 12px;
+  font: inherit;
+  color: inherit;
+  line-height: 1.5;
+  border: 1px solid #d1dce9;
+}
+.dw-edit select {
+  width: auto;
+  appearance: auto;
+  min-width: 100px;
+  background: white;
+  border: 1px solid #d1dce9;
+  border-radius: 7px;
+  padding: 0 10px;
+}
+.dw-edit [role='alert'] {
+  color: #b75106;
+}
+.dw-print {
+  display: none;
+}
+.watch-bar {
+  margin-bottom: 16px;
+  border-radius: 8px;
+  padding: 8px 14px;
+  background: #e8f1ff;
+  color: #264568;
+  font-size: 13px;
+}
+.watch-bar button {
+  flex-shrink: 0;
+}
+.dw-report {
+  --muted: #65778d;
+  --ink: #122844;
+  --turquoise: #009984;
+  display: grid;
+  gap: 16px;
+  padding-top: 24px;
+  color: var(--ink);
+}
+.dw-report > * {
+  min-width: 0;
+}
+.dw-top,
+.dw-head,
+.dw-actions,
+.dw-key,
+.dw-booked,
+.dw-moneyrow,
+.dw-report h2,
+.dw-stamp,
+.dw-story,
+.dw-key span,
+.dw-secondary,
+.dw-actions a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dw-head,
+.dw-top,
+.dw-moneyrow,
+.dw-booked {
+  justify-content: space-between;
+}
+.dw-head,
+.dw-top,
+.dw-key,
+.dw-actions,
+.dw-booked {
+  flex-wrap: wrap;
+}
+.dw-top {
+  padding: 0 0 4px;
+  gap: 14px;
+}
+.dw-top h1 {
+  font-size: 27px;
+  letter-spacing: -0.7px;
+  margin: 5px 0 0;
+}
+.dw-stamp,
+.dw-head > span,
+.dw-hint,
+.dw-id,
+.dw-first {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.dw-stamp {
+  font-weight: 550;
+  letter-spacing: 0.25px;
+}
+.dw-stamp i {
+  width: 7px;
+  height: 7px;
+  background: var(--turquoise);
+  border-radius: 50%;
+}
+.dw-actions a {
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 560;
+  text-decoration: none;
+  color: inherit;
+}
+.dw-actions .dw-secondary {
+  padding: 0 14px;
+  min-height: 38px;
+  border-radius: 8px;
+  background: white;
+  border: 1px solid #d5dfeb;
+}
+.dw-actions .dw-secondary:hover,
+.dw-actions .dw-secondary:hover svg {
+  color: var(--blue);
+  border-color: #92b2e4;
+}
+.dw-secondary:nth-child(2) svg {
+  color: #018061;
+}
+.dw-ribbon {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 18px 0;
+}
+.dw-ribbon > div {
+  padding: 0 clamp(15px, 2vw, 36px);
+}
+.dw-ribbon > div + div {
+  border-left: 1px solid var(--line);
+}
+.dw-ribbon span {
+  display: block;
+  color: #60758c;
+  font-size: 12px;
+}
+.dw-ribbon span:first-child {
+  font-size: 13px;
+  font-weight: 550;
+  color: #405976;
+}
+.dw-ribbon strong {
+  display: block;
+  font-size: 30px;
+  line-height: 1.15;
+  letter-spacing: -0.85px;
+  margin: 6px 0;
+}
+.dw-ribbon small {
+  font-size: 15px;
+  font-weight: 550;
+  color: inherit;
+}
+.dw-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.dw-report section.panel,
+.dw-budget {
+  padding: 21px 23px;
+  min-width: 0;
+}
+.dw-report h2 {
+  font-size: 17px;
+  line-height: 1.35;
+}
+.dw-report h2 svg {
+  color: #2a65cd;
+}
+.dw-trend,
+.dw-ledger,
+.dw-budget,
+.dw-matrix {
+  display: flex;
+  flex-direction: column;
+}
+.dw-trend .dw-switch {
+  display: flex;
+  gap: 3px;
+  background: #f1f5fb;
+  border-radius: 8px;
+  padding: 4px;
+  margin: 17px 0 0;
+  align-self: start;
+}
+.dw-switch button {
+  border: none;
+  min-height: 29px;
+  padding: 0 13px;
+  background: transparent;
+  font-weight: 500;
+  color: #607288;
+  font-size: 13px;
+}
+.dw-switch button:hover {
+  color: var(--blue);
+}
+.dw-switch button[aria-pressed='true'] {
+  color: #2357cf;
+  background: white;
+  font-weight: 630;
+  border-radius: 6px;
+  box-shadow: 0 1px 4px #122a5020;
+}
+.dw-key {
+  font-size: 12px;
+  color: #596f89;
+  gap: 8px 19px;
+  margin: 18px 0 5px;
+}
+.dw-key b {
+  color: var(--ink);
+  font-size: 13px;
+}
+.dw-dot,
+.dw-dash {
+  display: inline-block;
+  vertical-align: middle;
+}
+.dw-dot {
+  width: 8px;
+  height: 8px;
+  background: #38cfb6;
+  border-radius: 50%;
+}
+.dw-dot.c0 {
+  background: #295de7;
+}
+.dw-dot.c1 {
+  background: var(--turquoise);
+}
+.dw-dot.c2 {
+  background: #81a8ee;
+}
+.dw-dash {
+  height: 0;
+  width: 16px;
+  border-top: 2px dashed #df7936;
+}
+.dw-chart {
+  height: 187px;
+  flex: 1 0 187px;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+.dw-chart svg {
+  display: block;
+}
+.dw-ledger .dw-chart {
+  height: 147px;
+  flex-basis: 147px;
+}
+.dw-story {
+  margin-top: 13px;
+  background: #eaf8f5;
+  color: #067868;
+  border-radius: 7px;
+  padding: 9px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.dw-story.warning {
+  color: #a34a16;
+  background: #fff4e9;
+}
+.dw-budget {
+  border-radius: 13px;
+  background: linear-gradient(123deg, #132c4c, #152b47 66%, #123847);
+  color: #fff;
+  justify-content: space-between;
+  gap: 15px;
+}
+.dw-budget h2 svg {
+  color: #5de0c6;
+}
+.dw-budget .dw-hint,
+.dw-budget .dw-head span {
+  color: #b9cde3;
+}
+.dw-moneyrow {
+  margin-top: 2px;
+}
+.dw-moneyrow > div:last-child {
+  text-align: right;
+}
+.dw-moneyrow strong {
+  display: block;
+  font-size: clamp(23px, 2.15vw, 35px);
+  line-height: 1.28;
+  letter-spacing: -0.65px;
+  margin-top: 3px;
+  color: #6ae9c8;
+}
+.dw-moneyrow > div:last-child strong {
+  font-size: clamp(21px, 1.7vw, 28px);
+  color: #fff;
+}
+.dw-moneyrow strong.overrun {
+  color: #ffb77f;
+}
+.dw-rail {
+  height: 14px;
+  position: relative;
+  background: #ffffff23;
+  border-radius: 4px;
+  display: flex;
+  margin-bottom: 9px;
+}
+.dw-rail div:first-child {
+  background: #41cdb6;
+  border-radius: 4px 0 0 4px;
+}
+.dw-rail div:nth-child(2),
+.dw-dot.planned {
+  background: repeating-linear-gradient(115deg, #729bea, #729bea 3px, #94b7ff 3px, #94b7ff 6px);
+}
+.dw-rail div:nth-child(3) {
+  background: #ff9560;
+}
+.dw-rail i {
+  position: absolute;
+  top: -5px;
+  height: 24px;
+  width: 2px;
+  background: #fff;
+  box-shadow: 0 0 3px #12366040;
+  border-radius: 3px;
+}
+.dw-booked {
+  font-size: 12px;
+  color: #c4d6ed;
+}
+.dw-booked b {
+  display: block;
+  margin-top: 4px;
+  color: #f8fbff;
+  font-size: 15px;
+  font-weight: 580;
+}
+.dw-booked i {
+  margin-right: 6px;
+}
+.dw-plan {
+  border-top: 1px solid #ffffff29;
+  padding-top: 13px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: #c9dbed;
+}
+.dw-plan b {
+  color: #fff;
+}
+.dw-budget button {
+  background: #ffffff14;
+  border-color: #ffffff3a;
+  color: #fff;
+  font-size: 12px;
+  min-height: 32px;
+  padding-inline: 12px;
+}
+.dw-budget button:hover {
+  background: #ffffff25;
+}
+.dw-budget .dw-actions a {
+  margin-left: auto;
+  color: #79e5d2;
+}
+.dw-mrow {
+  width: 100%;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 0.8fr 1.4fr 1.4fr;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 480;
+  border: none;
+  border-bottom: 1px solid #e9edf4;
+  border-radius: 0;
+  min-height: 43px;
+  padding: 0 9px;
+  text-align: left;
+  flex: 1;
+}
+.dw-mrow.labels {
+  margin-top: 12px;
+  min-height: 32px;
+  flex: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.dw-mrow.labels i {
+  margin-right: 7px;
+}
+.dw-mrow.selected,
+.dw-mrow:hover {
+  background: #f4f8fe;
+  border-color: #e1eaf5;
+}
+.dw-mrow.selected {
+  box-shadow: inset 3px 0 #4f83ee;
+}
+.dw-mrow > span {
+  min-width: 0;
+  white-space: nowrap;
+}
+.dw-mrow > span:nth-child(2) {
+  color: var(--muted);
+}
+.dw-mrow > span:nth-child(n + 3) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.dw-mrow b {
+  font-weight: 570;
+  min-width: 54px;
+  text-align: right;
+}
+.dw-breach {
+  color: #bd4a0b;
+}
+.dw-breach i {
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 700;
+}
+.dw-matrix .dw-hint {
+  margin-top: 13px;
+}
+.dw-costs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-top: 12px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+.dw-costs b {
+  display: block;
+  margin-top: 5px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 580;
+}
+.dw-path {
+  display: grid;
+  grid-template-columns: 1.25fr 28px 1fr 28px 0.8fr 0.6fr auto;
+  gap: 12px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  margin-top: 13px;
+  padding: 13px 0 0;
+  font-size: 13px;
+}
+.dw-path b {
+  font-weight: 600;
+}
+.dw-path small {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-top: 4px;
+  font-size: 12px;
+}
+.dw-path > svg {
+  color: #7094be;
+}
+.dw-first {
+  font-variant-numeric: tabular-nums;
+}
+.dw-id {
+  overflow-wrap: anywhere;
+  color: #6b7f95;
+}
+.dw-zero {
+  color: var(--muted);
+}
+@media screen and (max-width: 1160px) {
+  .dw-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+  .dw-switch button {
+    padding: 0 8px;
+  }
+  .dw-mini {
+    width: 40px;
+  }
+  .dw-mrow {
+    padding: 0 4px;
+    gap: 3px;
+    font-size: 12px;
+  }
+  .dw-report section.panel,
+  .dw-budget {
+    padding: 17px;
+  }
+}
+@media screen and (max-width: 950px) {
+  .dw-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dw-ribbon > div {
+    padding: 0 13px;
+  }
+  .dw-top h1 {
+    font-size: 23px;
+  }
+  .dw-path {
+    grid-template-columns: 1.3fr 15px 1fr 15px 0.8fr 0.7fr auto;
+    gap: 6px;
+  }
+}
+@media screen and (max-width: 720px) {
+  .dw-ribbon {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px 0;
+  }
+  .dw-ribbon > div:nth-child(3) {
+    border: 0;
+  }
+  .dw-ribbon strong {
+    font-size: 25px;
+  }
+  .dw-top .dw-actions {
+    width: 100%;
+    gap: 5px;
+  }
+  .dw-top .dw-actions > * {
+    flex: auto;
+    font-size: 12px;
+    padding: 0 7px;
+    gap: 4px;
+  }
+  .dw-report {
+    padding-top: 16px;
+    gap: 12px;
+  }
+  .dw-report section.panel,
+  .dw-budget {
+    padding: 14px;
+  }
+  .dw-head > span,
+  .dw-hint,
+  .dw-first,
+  .dw-ribbon span {
+    font-size: 11px;
+  }
+  .dw-report h2 {
+    font-size: 16px;
+  }
+  .dw-trend .dw-switch {
+    width: 100%;
+    gap: 0;
+    padding: 3px;
+  }
+  .dw-switch button {
+    flex: auto;
+    font-size: 11px;
+    padding: 0 3px;
+    letter-spacing: -0.3px;
+  }
+  .dw-key {
+    font-size: 11px;
+    gap: 7px 11px;
+  }
+  .dw-key span {
+    gap: 4px;
+  }
+  .dw-key b {
+    font-size: 12px;
+  }
+  .dw-mini {
+    display: none;
+  }
+  .dw-mrow {
+    padding: 0 2px 0 7px;
+    grid-template-columns: 1.04fr 0.85fr 1fr 1fr;
+    gap: 3px;
+  }
+  .dw-mrow > span:nth-child(n + 3) {
+    gap: 1px;
+  }
+  .dw-mrow b {
+    min-width: 0;
+  }
+  .dw-path {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .dw-path > svg {
+    display: none;
+  }
+  .dw-review-top {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .dw-review-top strong {
+    min-width: 104px;
+    font-size: 13px;
+  }
+  .dw-review-detail,
+  .dw-note,
+  .dw-edit {
+    margin-left: 0;
+  }
+  .dw-kind,
+  .dw-status {
+    font-size: 11px;
+    padding: 2px 5px;
+  }
+  .dw-first {
+    order: 5;
+  }
+  .dw-booked b,
+  .dw-costs b {
+    font-size: 14px;
+  }
+}
+@page {
+  size: A4 portrait;
+  margin: 9mm 10mm;
+}
+@media print {
+  body:has(.dw-report),
+  html:has(.dw-report) {
+    background: white !important;
+    color: #17273f;
+    margin: 0;
+    font-size: 8pt;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  body:has(.dw-report) :is(header, footer, .heading, .error, .dw-noprint, .watch-bar) {
+    display: none !important;
+  }
+  body:has(.dw-report) main.frame {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  .dw-report {
+    gap: 2.5mm;
+    padding: 0;
+    font-size: 8pt;
+  }
+  .dw-print {
+    display: block;
+    font-size: 7.5pt;
+  }
+  .dw-top {
+    padding: 0 0 1.7mm;
+    border-bottom: 1.5pt solid #285dd7;
+  }
+  .dw-top h1 {
+    font-size: 15pt;
+    margin: 1mm 0 0;
+  }
+  .dw-top .dw-print {
+    color: #4b627c;
+    font-size: 8pt;
+  }
+  .dw-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 2.5mm;
+  }
+  .dw-report section.panel,
+  .dw-budget {
+    padding: 2.8mm;
+    border-radius: 2mm;
+    box-shadow: none;
+  }
+  .dw-report h2 {
+    font-size: 10pt;
+    line-height: 1.3;
+    gap: 4px;
+  }
+  .dw-report h2 svg {
+    width: 14px;
+    height: 14px;
+  }
+  .dw-ribbon {
+    padding: 2.5mm 0;
+    border-radius: 2mm;
+    background: #f4f7fc;
+  }
+  .dw-ribbon > div {
+    padding: 0 3mm;
+  }
+  .dw-ribbon span,
+  .dw-ribbon span:first-child,
+  .dw-head > span,
+  .dw-hint,
+  .dw-id,
+  .dw-first,
+  .dw-stamp {
+    font-size: 7.5pt;
+  }
+  .dw-ribbon strong {
+    font-size: 14pt;
+    margin: 1mm 0;
+  }
+  .dw-ribbon small {
+    font-size: 8pt;
+  }
+  .dw-key {
+    font-size: 7pt;
+    gap: 8px;
+    margin: 2.6mm 0 0;
+  }
+  .dw-key span {
+    gap: 3px;
+  }
+  .dw-key b {
+    font-size: 7.4pt;
+  }
+  .dw-dot {
+    width: 6px;
+    height: 6px;
+  }
+  .dw-dash {
+    width: 10px;
+  }
+  .dw-chart {
+    height: 34mm;
+    flex-basis: 34mm;
+  }
+  .dw-ledger .dw-chart {
+    height: 29mm;
+    flex-basis: 29mm;
+  }
+  .dw-story {
+    padding: 1.2mm 1.5mm;
+    margin-top: 1.5mm;
+    font-size: 7.5pt;
+    gap: 4px;
+  }
+  .dw-story svg {
+    height: 12px;
+    width: 12px;
+  }
+  .dw-budget {
+    gap: 1.9mm;
+  }
+  .dw-moneyrow {
+    margin: 0;
+  }
+  .dw-moneyrow strong,
+  .dw-moneyrow > div:last-child strong {
+    font-size: 13pt;
+    letter-spacing: 0;
+    margin-top: 0;
+  }
+  .dw-rail {
+    height: 3mm;
+    margin-bottom: 1.2mm;
+  }
+  .dw-rail i {
+    height: 4.3mm;
+    top: -0.7mm;
+  }
+  .dw-booked,
+  .dw-budget .dw-print {
+    font-size: 7pt;
+  }
+  .dw-booked b {
+    font-size: 8pt;
+    margin-top: 0.6mm;
+  }
+  .dw-plan {
+    padding-top: 1.3mm;
+    font-size: 7.5pt;
+    line-height: 1.5;
+  }
+  .dw-mrow,
+  .dw-mrow.labels {
+    font-size: 7.5pt;
+    gap: 3px;
+    padding: 0 4px;
+    min-height: 6.8mm;
+    grid-template-columns: 1fr 0.85fr 1.37fr 1.37fr;
+  }
+  .dw-mrow.labels {
+    margin-top: 0.8mm;
+    min-height: 5mm;
+  }
+  .dw-mini {
+    width: 28px;
+    height: 14px;
+  }
+  .dw-mrow b {
+    min-width: 33px;
+  }
+  .dw-breach i {
+    font-size: 9pt;
+  }
+  .dw-mrow > span:nth-child(n + 3) {
+    gap: 2px;
+  }
+  .dw-matrix .dw-hint {
+    margin-top: 1.4mm;
+    font-size: 7pt;
+  }
+  .dw-costs {
+    padding-top: 1.3mm;
+    margin-top: 1.3mm;
+    font-size: 7.4pt;
+  }
+  .dw-costs b {
+    font-size: 8pt;
+    margin-top: 0.5mm;
+  }
+  .dw-path {
+    grid-template-columns: 1.6fr 4mm 1fr 4mm 1fr 0.6fr;
+    gap: 2mm;
+    font-size: 8pt;
+    margin-top: 1.4mm;
+    padding-top: 1.4mm;
+  }
+  .dw-path small {
+    font-size: 7pt;
+    margin-top: 0.5mm;
+  }
+  .dw-report article.dw-review {
+    margin-top: 1.6mm;
+    padding: 1.4mm 0 0;
+    break-inside: avoid;
+  }
+  .dw-review-top {
+    gap: 2mm;
+  }
+  .dw-review-top strong {
+    font-size: 8pt;
+  }
+  .dw-kind,
+  .dw-status {
+    font-size: 7.5pt;
+    padding: 0 1.2mm;
+  }
+  .dw-review-detail,
+  .dw-note,
+  .dw-note time {
+    font-size: 7.6pt;
+    margin: 0.6mm 0 0 10mm;
+    line-height: 1.25;
+  }
+  .dw-id {
+    font-size: 7pt;
+    text-align: right;
+  }
+}
+
+.dw-paper-chart {
+  display: none;
+}
+@media print {
+  .dw-chart {
+    display: none;
+  }
+  .dw-paper-chart {
+    display: block;
+    width: 100%;
+    height: 34mm;
+    object-fit: contain;
+  }
+  .dw-ledger .dw-paper-chart {
+    height: 29mm;
+  }
+  .dw-trend,
+  .dw-ledger {
+    justify-content: space-between;
+  }
+}
+.dw-past {
+  position: relative;
+  min-width: 105px;
+  background: #fff;
+  border: 1px solid #d5dfeb;
+  border-radius: 8px;
+}
+.dw-past select {
+  width: 108px;
+  text-align: left;
+  padding: 0 26px 0 14px;
+  font-size: 13px;
+  font-weight: 550;
+  text-overflow: ellipsis;
+}
+.dw-past svg {
+  position: absolute;
+  right: 10px;
+  top: 12px;
+  pointer-events: none;
+}
+.dw-archive {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #e4ecfa;
+  color: #315996;
+  font-size: 13px;
+  padding: 11px 15px;
+  border-radius: 7px;
+  flex-wrap: wrap;
+}
+.dw-reading .dw-past select {
+  width: 210px;
+}
+@media screen and (max-width: 720px) {
+  .dw-past {
+    width: 100%;
+  }
+  .dw-past select,
+  .dw-reading .dw-past select {
+    width: 100%;
+  }
+}
+@media print {
+  .dw-archive {
+    padding: 1.2mm;
+    font-size: 8pt;
+  }
+}
+
+/* Keep the short report on one page. Longer lists start in normal block flow
+   so the page break does not depend on CSS Grid fragmentation. */
+@media print {
+  .dw-report.dw-with-review-sheet {
+    display: block;
+  }
+  .dw-with-review-sheet > :is(.dw-ribbon, .dw-grid, .dw-paths, .dw-review-summary) {
+    margin-top: 4mm;
+  }
+  .dw-with-review-sheet .dw-grid {
+    gap: 3.5mm;
+  }
+  .dw-with-review-sheet :is(.dw-grid section.panel, .dw-budget, .dw-paths.panel) {
+    padding: 4mm;
+  }
+  .dw-with-review-sheet .dw-ribbon {
+    padding: 3.5mm 0;
+  }
+  .dw-with-review-sheet .dw-path {
+    padding-top: 2.4mm;
+    margin-top: 2.4mm;
+  }
+  .dw-review-summary,
+  .dw-review-sheet-heading > .dw-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2.6mm 3mm;
+    font-size: 8pt;
+    color: #355679;
+    background: #f1f6fc;
+    border-radius: 1mm;
+  }
+  .dw-with-review-sheet section.panel.dw-follow {
+    page-break-before: always;
+    break-before: page;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+    counter-reset: review-index;
+  }
+  .dw-with-review-sheet .dw-follow > .dw-head {
+    display: none;
+  }
+  .dw-review-sheet-heading {
+    break-after: avoid;
+  }
+  .dw-review-sheet-heading .dw-top {
+    padding-bottom: 2.5mm;
+    margin-bottom: 3mm;
+  }
+  .dw-review-sheet-heading h2 {
+    margin-top: 1mm;
+    font-size: 15pt;
+  }
+  .dw-review-version {
+    text-align: right;
+    font-size: 8pt;
+    color: #4b627c;
+    line-height: 1.65;
+  }
+  .dw-with-review-sheet article.dw-review {
+    counter-increment: review-index;
+    margin-top: 3mm;
+    padding-top: 3mm;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .dw-with-review-sheet .dw-review-top::before {
+    content: counter(review-index, decimal-leading-zero);
+    color: var(--muted);
+    font-size: 8pt;
+    width: 5mm;
+    text-align: center;
+  }
+  .dw-with-review-sheet .dw-review-top strong {
+    font-size: 9.5pt;
+  }
+  .dw-with-review-sheet :is(.dw-first, .dw-status, .dw-kind) {
+    font-size: 8pt;
+  }
+  .dw-with-review-sheet :is(.dw-review-detail, .dw-review-advice, .dw-note) {
+    margin: 1mm 0 0 17mm;
+    line-height: 1.45;
+    font-size: 8.5pt;
+  }
+  .dw-review-advice {
+    color: #255d61;
+  }
+  .dw-with-review-sheet .dw-id {
+    margin-top: 3mm;
+    padding-top: 2mm;
+    border-top: 1px solid var(--line);
+  }
+}

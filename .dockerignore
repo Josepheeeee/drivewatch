@@ -1,0 +1,24 @@
+# Closed build context. Keep .runtime, credentials, local environments and archives out.
+**
+!LICENSE
+!requirements.lock
+!deploy/wheels.lock
+!web/index.html
+!web/package.json
+!web/package-lock.json
+!web/vite.config.js
+!web/src/*.js
+!web/src/*.jsx
+!web/src/*.css
+!web/src/*.svg
+!src/processlab/*.py
+!src/processlab/sql/*.sql
+!src/react_agent/*.py
+!data/history/manifest.json
+!data/history/units.parquet
+!data/ledger/*.csv
+!data/large-ledger/*.csv
+!data/large-ledger/manifest.json
+!data/referrals.csv
+!data/large-referrals.csv
+!docs/frontend-licenses/*.txt

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://langgra.ph/schema.json",
+  "dependencies": ["."],
+  "graphs": {
+    "monitor": "./src/react_agent/graph.py:monitor_graph",
+    "audit": "./src/react_agent/graph.py:audit_graph"
+  }
+}
