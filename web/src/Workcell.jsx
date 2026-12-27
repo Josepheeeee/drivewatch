@@ -4,61 +4,31 @@ import { LineChart, BarChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent } from 'echarts/components'
 import { SVGRenderer } from 'echarts/renderers'
 import {
-  Disc3,
-  Wrench,
-  ChevronRight,
   ArrowRight,
-  Clock3,
-  Factory,
+  ArrowUpRight,
+  CircleAlert,
   CircleCheck,
   X,
-  PanelsTopLeft,
-  ChartNoAxesCombined,
-  Network,
-  ShieldCheck,
-  Boxes,
-  SlidersHorizontal,
-  ArrowUpRight,
-  FileDown,
-  AlarmClock,
-  PackageCheck,
-  Cpu,
-  CalendarDays,
-  ChevronDown,
-  Sparkles,
-  RotateCcw,
-  FastForward,
-  Layers3,
+  HardDrive,
+  ScanLine,
+  ReceiptText,
   TriangleAlert,
-  FileSearch,
-  Activity,
-  Database,
+  FastForward,
+  RotateCcw,
 } from 'lucide-react'
+import { Banner } from './Brand'
 use([LineChart, BarChart, GridComponent, TooltipComponent, SVGRenderer])
 
 const fmt = (v) => Number(v).toLocaleString('zh-CN', { maximumFractionDigits: 2 })
 const cny = (n) =>
   '¥' + Math.abs(n).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const textColor = '#61758b'
-const sky = '#275ce5',
-  marine = '#07867b'
 const metricNames = {
-  quality: '不良盘率',
+  quality: '不良率',
   resource: '设备利用率',
   process: '超时工单',
   cost: '抽检均价',
   progress: '完成率',
 }
-export const desktopTabs = [
-  ['overview', '运行总览', PanelsTopLeft],
-  ['monitor', '监控看板', Activity],
-  ['history', '历史质量', ChartNoAxesCombined],
-  ['audit', '成本审计', ShieldCheck],
-  ['report', '综合日报', FileSearch],
-  ['mail', '模拟收件箱', AlarmClock],
-  ['architecture', '系统架构', Network],
-]
-
 export function useGet(path) {
   const [result, write] = useState({})
   const [serial, again] = useState(0)
@@ -95,116 +65,56 @@ function Pending({ result }) {
     </div>
   )
 }
-export function Navigation({ data, page, ask, busy, session }) {
-  const [opened, toggle] = useState(false)
-  const title = desktopTabs.find((t) => t[0] === page)?.[1]
-  return (
-    <>
-      {opened && <button aria-label="关闭菜单" className="wc-shade" onClick={() => toggle(false)} />}
-      <aside className={'wc-rail ' + (opened ? 'wc-is-open' : '')}>
-        <a href="#overview" className="wc-brand" onClick={() => toggle(false)}>
-          <div>
-            <Disc3 size={26} />
-          </div>
-          DriveWatch
-        </a>
-        <div className="wc-plant">
-          <Factory size={17} />
-          <div>
-            <b>Process 工艺工程部</b>
-            <span>硬盘拆检与质量监控</span>
-          </div>
-        </div>
-        {desktopTabs.map(([id, label, Icon], idx) => (
-          <React.Fragment key={id}>
-            {idx === 0 || idx === 3 || idx === 6 ? (
-              <div className="wc-grouplabel">
-                {idx === 0 ? '生产管理' : idx === 3 ? '核算与复核' : '系统'}
-              </div>
-            ) : null}
-            <a
-              className={'wc-nav ' + (page === id ? 'chosen' : '')}
-              href={'#' + id}
-              aria-current={page === id ? 'page' : undefined}
-              onClick={() => toggle(false)}
-            >
-              <Icon size={17} />
-              {label}
-              {id === 'mail' && !!data?.mail.length && <i>{data.mail.length}</i>}
-            </a>
-          </React.Fragment>
-        ))}
-        <div className="wc-profile">
-          <span>
-            <ShieldCheck size={19} />
-          </span>
-          <div>
-            <b>{session?.controlled ? session.user : '本机工作区'}</b>
-            <small>
-              {session?.controlled
-                ? { viewer: '查看权限', reviewer: '复核权限', operator: '操作权限' }[session.role]
-                : '合成数据 · 不外发'}
-            </small>
-          </div>
-        </div>
-      </aside>
-      <div className="wc-bar">
-        <div className="wc-crumb">
-          <button aria-label="展开导航" className="wc-mobile" onClick={() => toggle(!opened)}>
-            <PanelsTopLeft size={17} />
-          </button>
-          <span>工艺管理</span>
-          <ChevronRight size={13} />
-          <b>{title}</b>
-        </div>
-        <div className="wc-bar-tools">
-          <span className="wc-health">
-            <i />
-            {data?.watch_seconds ? '定时采样' : '合成回放'}
-          </span>
-          <span className="wc-localtime">
-            <Clock3 size={14} />
-            {data?.monitor.as_of}
-          </span>
-          {page !== 'report' && page !== 'history' && (
-            <button
-              className="wc-ask"
-              disabled={!data || busy}
-              onClick={() => ask(page === 'audit' ? 'audit' : 'monitor')}
-            >
-              <Sparkles size={15} />
-              {page === 'audit' ? '审计' : '监控'} Agent
-            </button>
-          )}
-        </div>
-      </div>
-    </>
-  )
-}
-
-function Chart({ options, style, label }) {
+function Chart({ options, label }) {
   const ref = useRef(null)
   useLayoutEffect(() => {
-    const chart = init(ref.current, null, { renderer: 'svg' })
+    const host = ref.current
+    const chart = init(host, null, { renderer: 'svg' })
     chart.setOption(options)
     const obs = new ResizeObserver(() => chart.resize({ animation: { duration: 0 } }))
-    obs.observe(ref.current)
+    obs.observe(host)
+    const last = options.xAxis.data.length - 1
+    let index = last
+    function move(event) {
+      if (last < 0) return
+      const positions = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: last }
+      if (!Object.hasOwn(positions, event.key)) return
+      event.preventDefault()
+      index = Math.max(0, Math.min(last, positions[event.key]))
+      chart.dispatchAction({ type: 'showTip', seriesIndex: 0, dataIndex: index })
+    }
+    const hide = () => chart.dispatchAction({ type: 'hideTip' })
+    host.addEventListener('keydown', move)
+    host.addEventListener('blur', hide)
     return () => {
+      host.removeEventListener('keydown', move)
+      host.removeEventListener('blur', hide)
       obs.disconnect()
       chart.dispose()
     }
   }, [options])
-  return <div ref={ref} className="wc-chart" style={style} role="img" aria-label={label} />
+  return (
+    <div
+      ref={ref}
+      className="wc-chart"
+      tabIndex={0}
+      role="img"
+      aria-label={label + '，使用左右方向键查看各时间点'}
+    />
+  )
 }
-function axes(stamps) {
+function axes(stamps, night) {
+  const textColor = night ? '#adb4b7' : '#676e72'
+  const line = night ? '#36393b' : '#e1e4e2'
+
   return {
     animation: false,
-    grid: { left: 42, top: 17, right: 23, bottom: 26, outerBoundsMode: 'none' },
+    grid: { left: 38, top: 13, right: 23, bottom: 27, outerBoundsMode: 'none' },
     textStyle: { fontFamily: '-apple-system, PingFang SC, sans-serif' },
     tooltip: {
       trigger: 'axis',
       confine: true,
-      backgroundColor: '#142537',
+      backgroundColor: '#171b18',
       textStyle: { color: '#fff', fontSize: 12 },
       borderWidth: 0,
     },
@@ -213,9 +123,9 @@ function axes(stamps) {
       data: stamps,
       boundaryGap: false,
       axisTick: { show: false },
-      axisLine: { lineStyle: { color: '#e2e7ef' } },
+      axisLine: { lineStyle: { color: line } },
       axisLabel: {
-        fontSize: 11,
+        fontSize: 12,
         color: textColor,
         hideOverlap: true,
         showMaxLabel: true,
@@ -226,16 +136,18 @@ function axes(stamps) {
       type: 'value',
       min: 0,
       splitNumber: 4,
-      splitLine: { lineStyle: { color: '#e1e8ef', type: 'dashed' } },
-      axisLabel: { fontSize: 11, color: textColor, formatter: (v) => fmt(v) + '%' },
+      splitLine: { lineStyle: { color: line, type: 'dashed' } },
+      axisLabel: { fontSize: 12, color: textColor, formatter: (v) => fmt(v) + '%' },
     },
   }
 }
-function Lines({ lines, metric }) {
+function Lines({ lines, metric, night }) {
+  const colors = night ? ['#83d856', '#4abde6'] : ['#5aaa36', '#008fbc']
+
   const items = lines.map((s) => s.metrics.find((m) => m.id === metric))
   const m = items[0],
     t = m.history.map((v) => v.time)
-  const opts = axes(t)
+  const opts = axes(t, night)
   opts.yAxis.axisLabel.formatter = (v) => fmt(v) + (m.unit === '%' ? '%' : '')
   if (m.id === 'process') opts.yAxis.minInterval = 1
   if (m.id === 'resource' || m.id === 'progress')
@@ -247,21 +159,28 @@ function Lines({ lines, metric }) {
     )
   opts.tooltip.valueFormatter = (v) => fmt(v) + m.unit
   opts.series = items.map((item, i) => {
-    const color = i ? marine : sky
+    const color = colors[i]
     return {
       name: lines[i].line,
-      data: item.history.map((p) => ({ value: p.value, symbolSize: p.warn ? 8 : 5 })),
+      data: item.history.map((p) => ({
+        value: p.value,
+        symbolSize: p === item.history.at(-1) ? 11 : 7,
+        itemStyle:
+          p === item.history.at(-1) ? { borderColor: color + '30', borderWidth: 8 } : undefined,
+      })),
       type: 'line',
       symbol: 'circle',
       showAllSymbol: true,
-      itemStyle: { color, borderWidth: 1, borderColor: '#fff' },
+      itemStyle: { color, borderWidth: 1.6, borderColor: night ? '#191b1c' : '#fff' },
       lineStyle: { color, width: 2.5 },
-      areaStyle: {
-        color: new graphic.LinearGradient(0, 0, 0, 1, [
-          { offset: 0, color: color + '38' },
-          { offset: 1, color: color + '06' },
-        ]),
-      },
+      areaStyle: i
+        ? undefined
+        : {
+            color: new graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: color + '38' },
+              { offset: 1, color: color + '06' },
+            ]),
+          },
     }
   })
   opts.series.push({
@@ -270,25 +189,25 @@ function Lines({ lines, metric }) {
     data: t.map(() => m.target),
     silent: true,
     symbol: 'none',
-    itemStyle: { color: '#d7792b' },
-    lineStyle: { width: 1.5, type: 'dashed', color: '#d7792b' },
+    itemStyle: { color: '#db8050' },
+    lineStyle: { width: 1.3, type: 'dashed', color: '#db8050' },
   })
   return (
     <>
-      <div className="wc-legend">
+      <div className="legend">
         {items.map((x, i) => (
-          <span key={i}>
-            <i style={{ background: i ? marine : sky }} />
+          <span key={i} className={i ? 'two' : ''}>
+            <i />
             {lines[i].line}{' '}
-            <b>
+            <strong>
               {x.value}
               {x.unit}
-            </b>
+            </strong>
           </span>
         ))}
-        <span>
-          <em />
-          单线目标 {m.direction === 'above' ? '≤' : '≥'} {m.target}
+        <span className="limit">
+          <i />
+          单线{m.direction === 'above' ? '上限' : '下限'} {m.target}
           {m.unit}
         </span>
       </div>
@@ -305,371 +224,471 @@ const head = (title, description, controls) => (
     <div className="wc-control">{controls}</div>
   </div>
 )
-function Mini({ values, color }) {
-  if (!values?.length) return null
-  const min = Math.min(...values),
-    max = Math.max(...values)
-  const coords = values.map((v, i) => [
-    values.length === 1 ? 80 : 1 + (i * 79) / (values.length - 1),
-    max === min ? 16 : 28 - (25 * (v - min)) / (max - min),
-  ])
-  return (
-    <svg viewBox="0 0 83 32" className="wc-mini" aria-hidden="true">
-      <polygon points={[[1, 31], ...coords, [80, 31]].join(' ')} fill={color} opacity=".09" />
-      <polyline
-        stroke={color}
-        fill="none"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-        strokeWidth="1.85"
-        points={coords.join(' ')}
-      />
-      <circle cx={80} cy={coords.at(-1)[1]} r="2.4" fill={color} />
-    </svg>
-  )
-}
-function Kpis({ lines, audit, active, history, drill }) {
-  const total = (key) => lines.reduce((s, l) => s + l.counts[key], 0)
-  const n = total('completed'),
-    d = total('defects'),
-    p = total('plan')
-  const [open, high] = [active.length, active.filter((a) => a.severity === 'high').length]
-  const data = [
+function Kpis({ lines, audit: a, alerts, drill, history }) {
+  const sum = (key) => lines.reduce((s, line) => s + line.counts[key], 0)
+  const completed = sum('completed'),
+    defects = sum('defects'),
+    plan = sum('plan')
+  const high = alerts.filter((v) => v.severity === 'high').length
+  const stats = [
     [
-      'monitor',
-      PackageCheck,
-      '计划完成率',
-      fmt((100 * n) / p),
-      '%',
-      '完检 ' + n + ' 块　/　计划 ' + p + ' 块',
-      history.progress,
-      sky,
+      HardDrive,
+      '完检数量',
+      fmt(completed),
+      '块',
+      <>
+        计划完成率 <span className="em">{plan ? fmt(history.progress.at(-1)) + '%' : '—'}</span>
+      </>,
+      'progress',
     ],
     [
-      'monitor',
-      Activity,
+      ScanLine,
       '合并不良率',
-      fmt((100 * d) / n),
-      '%',
-      d + ' 块不良　·　按完检量加权',
-      history.quality,
-      '#bc532a',
+      completed ? fmt(history.quality.at(-1)) : '—',
+      completed ? '%' : '',
+      <>
+        不良 {defects} 块<span className="sep">/</span>完检 {completed} 块
+      </>,
+      'quality',
     ],
     [
-      'report',
       TriangleAlert,
-      '活动预警',
-      open,
+      '工艺预警',
+      alerts.length,
       '项',
-      high + ' 项高优先　·　' + (open - high) + ' 项一般',
+      <>
+        高优先级 {high} 项<span className="sep">·</span>一般 {alerts.length - high} 项
+      </>,
       null,
-      '#c87921',
     ],
     [
-      'audit',
-      ShieldCheck,
-      '季度已用预算',
-      fmt((audit.spent / audit.budget) * 100),
-      '%',
-      '余额 ' + cny(audit.balance) + (audit.balance < 0 ? ' 超支' : ''),
+      ReceiptText,
+      a.headroom < 0 ? '预计季末超支' : '预计季末结余',
+      <>
+        <span className="currency">¥</span>
+        {cny(a.headroom).slice(1)}
+      </>,
+      '',
+      <>
+        剩余 {a.remaining} 块<span className="sep">×</span>
+        {cny(a.price)} / 块
+      </>,
       null,
-      marine,
     ],
   ]
-  data[2][6] = history.progress.map(
-    (_, i) => lines.flatMap((l) => l.metrics).filter((m) => m.history[i].warn).length,
-  )
-  data[3][6] = audit.trend
   return (
-    <div className="wc-kpi">
-      {data.map(([link, I, title, num, unit, desc, values, color], idx) => (
-        <a
-          href={'#' + link}
-          key={title}
-          onClick={
-            link === 'monitor' ? (e) => drill(e, idx ? 'quality' : 'progress', 'ALL') : undefined
-          }
-        >
-          <span className="wc-kpiname">
-            <I size={15} color={color} />
-            {title}
-            <ArrowUpRight size={13} />
-          </span>
-          <div>
-            <b>
-              {num}
-              <small>{unit}</small>
-            </b>
-            <span
-              title={
-                [
-                  '双线合计完检量 / 合计计划量',
-                  '双线合计不良量 / 合计完检量',
-                  '越界项数',
-                  '本季累计支出',
-                ][idx]
-              }
-            >
-              <Mini color={color} values={values} />
-            </span>
-          </div>
-          <small>{desc}</small>
-        </a>
-      ))}
-    </div>
+    <section className="kpis" aria-label="生产与预算指标">
+      <div className="frame statgrid">
+        {stats.map(([Icon, title, value, unit, sub, metric], i) => (
+          <a
+            className="kpi"
+            key={title}
+            href={i === 3 ? '#audit' : '#monitor'}
+            onClick={
+              i !== 3
+                ? (e) =>
+                    drill(
+                      e,
+                      metric || alerts[0]?.metric || 'quality',
+                      metric ? 'ALL' : alerts[0]?.line || 'ALL',
+                    )
+                : undefined
+            }
+          >
+            <div className="smalltitle">
+              <Icon size={18} />
+              {title}
+            </div>
+            <div className="val">
+              {value}
+              {unit && <small className={unit === '%' ? 'percent' : ''}>{unit}</small>}
+            </div>
+            <div className="sub">{sub}</div>
+          </a>
+        ))}
+      </div>
+    </section>
   )
 }
-export function Overview({ data, ask, update, busy, canAdvance, drill }) {
+
+function LinePanel({ lines, drill, night }) {
   const [metric, pick] = useState('quality')
-  const [caseIndex, inspect] = useState(0)
-  const { report: r, audit: a } = data
-  const lines = r.lines
-  const active = lines
-    .flatMap((l) => l.alerts)
-    .sort((a, b) => Number(b.severity === 'high') - Number(a.severity === 'high'))
-  const sample = r.links[caseIndex] || r.links[0]
-  const remain = r.reviews.filter((x) => x.state !== 'closed')
-  const forecast = a.forecast,
-    over = a.headroom < 0
-  const current = lines.flatMap((l) => l.alerts).filter((al) => al.metric === metric)
-  const currentLine = lines.find((l) => l.line === current[0]?.line)
-  const stroke = 2 * Math.PI * 46
-  const hist = useGet('history?days=14&line=ALL')
+  const alerts = lines.flatMap((l) => l.alerts).filter((v) => v.metric === metric)
+  const notes = alerts.map((alert) => {
+    const active = lines.find((l) => l.line === alert.line).metrics.find((m) => m.id === metric)
+    const count = active.history.length - 1 - active.history.findLastIndex((p) => !p.warn)
+    const duration = count > 1 && count < active.history.length ? '连续 ' + count + ' 个窗口' : ''
+    return {
+      line: alert.line,
+      text:
+        alert.line +
+        ' 自 ' +
+        alert.time.slice(-5) +
+        ' 起' +
+        duration +
+        '超限，' +
+        active.detail +
+        '。',
+    }
+  })
+  if (!notes.length)
+    notes.push({ line: 'ALL', text: '两条产线的' + metricNames[metric] + '均在目标范围内。' })
   return (
-    <div className="wc-content">
-      {head(
-        '工艺运行总览',
-        '白班　/　双线合并　/　每 10 分钟一个窗口',
-        <>
-          {!data.watch_seconds && canAdvance && (
-            <>
-              <button
-                title="重置模拟"
-                aria-label="重置模拟"
-                onClick={() => update('reset')}
-                disabled={busy}
-              >
-                <RotateCcw size={15} />
-              </button>
-              <button disabled={busy || data.tick >= 48} onClick={() => update('advance')}>
-                <FastForward size={15} />
-                推进 10 分钟
-              </button>
-            </>
-          )}
-          <a className="wc-main" href="#report">
-            晨会日报
-            <ArrowUpRight size={15} />
-          </a>
-        </>,
-      )}
-      <Kpis
-        lines={lines}
-        history={data.overview_history}
-        drill={drill}
-        audit={{ ...a, trend: r.daily.map((d) => d.spent) }}
-        active={active}
-      />
-      <div className="wc-grid">
-        <section className="wc-card">
-          <div className="wc-title">
-            <div>
-              <h2>产线运行趋势</h2>
-              <span>最近 12 个窗口</span>
-            </div>
-            <select aria-label="选择趋势指标" value={metric} onChange={(e) => pick(e.target.value)}>
-              {Object.keys(metricNames).map((id) => (
-                <option key={id} value={id}>
-                  {metricNames[id]}
-                </option>
-              ))}
-            </select>
-          </div>
-          <Lines lines={lines} metric={metric} />
-          <div className={'wc-callout ' + (current.length ? 'amber' : '')}>
-            <Activity size={15} />
-            {current.length
-              ? current[0].line +
-                ' 从 ' +
-                current[0].time.slice(-5) +
-                ' 起越界，' +
-                currentLine.metrics.find((m) => m.id === metric).detail
-              : '两条线的' + metricNames[metric] + '均在目标范围内'}
-            <a href="#monitor" onClick={(e) => drill(e, metric, currentLine?.line || 'ALL')}>
-              查原始记录 <ChevronRight size={13} />
-            </a>
-          </div>
-        </section>
-        <section className="wc-card wc-cost">
-          <div className="wc-title">
-            <div>
-              <h2>季度预算</h2>
-              <span>{a.quarter}</span>
-            </div>
-            <a href="#audit">
-              核算明细
-              <ChevronRight size={14} />
-            </a>
-          </div>
-          <div className="wc-gauge">
-            <div className="wc-ring">
-              <svg
-                viewBox="0 0 108 108"
-                role="img"
-                aria-label={'预算使用 ' + fmt((100 * a.spent) / a.budget) + '%'}
-              >
-                <circle cx="54" cy="54" r="46" fill="none" stroke="#e4ebf1" strokeWidth="9" />
-                <circle
-                  cx="54"
-                  cy="54"
-                  r="46"
-                  fill="none"
-                  stroke="#00877b"
-                  strokeWidth="9"
-                  strokeDasharray={[Math.min(1, a.spent / a.budget) * stroke, stroke].join(' ')}
-                  transform="rotate(-90 54 54)"
-                />
-              </svg>
-              <div>
-                <b>{fmt((100 * a.spent) / a.budget)}%</b>
-                <span>已入账</span>
-              </div>
-            </div>
-            <div className="wc-amounts">
-              {[
-                ['部门预算', a.budget],
-                ['已支出', a.spent],
-                ['剩余计划', Math.round((forecast - a.spent) * 100) / 100],
-                ['预计总支出', forecast],
-              ].map(([title, amount]) => (
-                <div key={title}>
-                  <span>{title}</span>
-                  <b>{cny(amount)}</b>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className={'wc-forecast ' + (over ? 'bad' : '')}>
-            <div>
-              <span>{over ? '预计超支' : '预计结余'}</span>
-              <b>{cny(a.headroom)}</b>
-            </div>
-            <span>
-              {a.remaining} 块 × {cny(a.price)} / 块
-            </span>
-          </div>
-          <div className="wc-cap">
-            <span>
-              {a.price_ceiling == null
-                ? '当前余额可拆 ' + a.capacity + ' 块'
-                : '保留计划须 ≤ ' + cny(a.price_ceiling) + ' / 块'}
-            </span>
-            <a href="#audit">
-              调整试算 <ArrowRight size={14} />
-            </a>
-          </div>
-        </section>
+    <section className="panel plotbox">
+      <div className="sectionhead">
+        <h2>产线趋势</h2>
+        <div className="chart-tab" role="group" aria-label="选择趋势指标">
+          {Object.entries(metricNames).map(([key, name]) => (
+            <button
+              key={key}
+              onClick={() => pick(key)}
+              aria-pressed={key === metric}
+              className={metric === key ? 'selected' : ''}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
       </div>
-      <div className="wc-grid">
-        <section className="wc-card wc-incidents">
-          <div className="wc-title">
-            <div>
-              <h2>待处理事件</h2>
-              <span>{remain.length} 项待复核</span>
-            </div>
-            <a href="#report">
-              全部复核 <ChevronRight size={14} />
-            </a>
+      <Lines metric={metric} lines={lines} night={night} />
+      {notes.map(({ line, text }) => (
+        <div key={line} className="note">
+          {line !== 'ALL' ? <CircleAlert size={17} /> : <CircleCheck className="ok" size={17} />}
+          <span>{text}</span>
+          <a className="link" href="#monitor" onClick={(e) => drill(e, metric, line)}>
+            核对明细 <ArrowRight size={17} />
+          </a>
+        </div>
+      ))}
+    </section>
+  )
+}
+
+function BudgetPanel({ audit: a }) {
+  const used = a.spent / a.budget,
+    over = a.headroom < 0
+  return (
+    <section className="panel quarter">
+      <div className="sectionhead">
+        <h2>季度预算</h2>
+        <span className="quarter-label">{a.quarter}</span>
+      </div>
+      <div className="balance">
+        <div className="circle">
+          <svg viewBox="0 0 140 140" aria-hidden="true">
+            <circle cx="70" cy="70" r="62" fill="none" stroke="var(--slot)" strokeWidth="12" />
+            <circle
+              cx="70"
+              cy="70"
+              r="62"
+              fill="none"
+              stroke={used > 1 ? 'var(--red)' : 'var(--brand)'}
+              strokeWidth="12"
+              pathLength="100"
+              strokeDasharray={Math.min(100, used * 100) + ' 100'}
+              transform="rotate(-90 70 70)"
+            />
+          </svg>
+          <div className="rate">
+            <strong>
+              {(100 * used).toFixed(1)}
+              <small>%</small>
+            </strong>
+            <span>已使用</span>
           </div>
-          <div className="wc-list">
-            {active.map((v) => (
+        </div>
+        <div className="bill">
+          <div>
+            <p>已入账</p>
+            <strong>{cny(a.spent)}</strong>
+          </div>
+          <div>
+            <p>{a.balance < 0 ? '账面超支' : '账面余额'}</p>
+            <strong className={a.balance < 0 ? 'wc-negative' : ''}>{cny(a.balance)}</strong>
+          </div>
+        </div>
+      </div>
+      <div className="money-lines">
+        <div className="between">
+          <span>部门预算</span>
+          <b>{cny(a.budget)}</b>
+        </div>
+        <div className="between">
+          <span>季末预计支出</span>
+          <b>{cny(a.forecast)}</b>
+        </div>
+        <div className="between over">
+          <span>{over ? '预计超支' : '预计结余'}</span>
+          <b className={over ? 'bad' : 'good'}>{cny(a.headroom)}</b>
+        </div>
+      </div>
+      <div className="between budget-action">
+        <span className="dim">
+          {a.price_ceiling == null
+            ? '当前余额可拆 ' + a.capacity + ' 块'
+            : '单盘成本上限 ' + cny(a.price_ceiling)}
+        </span>
+        <a href="#audit" className="link">
+          调整试算 <ArrowRight size={17} />
+        </a>
+      </div>
+    </section>
+  )
+}
+
+function ReviewQueue({ data, alerts, drill, ask, trace }) {
+  const r = data.report
+  const pending = new Set(
+    r.reviews.filter((v) => v.state !== 'closed').map((v) => v.kind + ':' + v.ref),
+  )
+  const process = alerts.filter((v) => pending.has('monitor:' + v.id))
+  const findings = data.audit.findings.filter((v) => pending.has('audit:' + v.id))
+  const [scope, choose] = useState(process.length || !findings.length ? 'monitor' : 'audit')
+  const monitor = scope === 'monitor',
+    rows = monitor ? process : findings
+  const headings = monitor
+    ? ['产线', '异常指标', '当前值', '目标', '首次触发', '建议操作', '优先级', '']
+    : ['记录', '审计疑点', '盘号', '涉及金额', '建议操作', '']
+  return (
+    <section className="panel queue">
+      <div className="sectionhead">
+        <div className="controls">
+          <h2>待复核事项</h2>
+          <div className="pipe" />
+          <div className="seg" role="group" aria-label="复核类型">
+            {[
+              ['monitor', '工艺预警', process.length],
+              ['audit', '审计疑点', findings.length],
+            ].map(([id, name, count]) => (
               <button
-                key={v.id}
-                onClick={(e) => drill(e, v.metric, v.line)}
-                className={v.metric === metric ? 'active' : ''}
+                key={id}
+                className={id === scope ? 'selected' : ''}
+                aria-pressed={id === scope}
+                onClick={() => choose(id)}
               >
-                <i className={v.severity === 'high' ? 'high' : ''} />
-                <b>{v.line}</b>
-                <span>{v.title.slice(4)}</span>
-                <strong>
-                  {lines.find((l) => l.line === v.line).metrics.find((m) => m.id === v.metric).value}
-                  {lines[0].metrics.find((m) => m.id === v.metric).unit}
-                </strong>
-                <small>始于 {v.time.slice(-5)}</small>
-                <ChevronRight size={14} />
+                {name} <sup>{count}</sup>
               </button>
             ))}
-            {!active.length && (
-              <div className="wc-pending">
-                <CircleCheck size={18} />
-                本窗口没有工艺预警
-              </div>
-            )}
           </div>
-          {sample && (
-            <div className="wc-route">
-              <div className="wc-title">
-                <h3>转检凭证追溯</h3>
-                <select
-                  aria-label="选择转检来源"
-                  value={sample.job}
-                  onChange={(e) => inspect(r.links.findIndex((l) => l.job === e.target.value))}
-                >
-                  {r.links.map((x) => (
-                    <option key={x.job} value={x.job}>
-                      {x.line} · {x.reason.split(' · ')[0]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="wc-path">
-                {[
-                  ['源记录', sample.source_id.split('-').at(-1)],
-                  ['拆检工单', sample.job],
-                  ['盘号', sample.drive],
-                  ['总账凭证', sample.ref],
-                ].map(([k, v], i) => (
-                  <React.Fragment key={k}>
-                    {i > 0 && <ArrowRight size={14} />}
-                    <div>
-                      <span>{k}</span>
-                      <b>{v}</b>
-                    </div>
-                  </React.Fragment>
+        </div>
+        {r.links.length > 0 ? (
+          <button className="link" onClick={() => trace.current?.focus()}>
+            转检追溯 <ArrowRight size={16} />
+          </button>
+        ) : (
+          <a className="link" href="#report">
+            查看日报 <ArrowRight size={16} />
+          </a>
+        )}
+      </div>
+      {!rows.length ? (
+        <div className="wc-pending">
+          <CircleCheck size={17} />
+          暂无待复核的{monitor ? '工艺预警' : '审计疑点'}
+        </div>
+      ) : (
+        <div className="tabwrap">
+          <table data-scope={scope}>
+            <thead>
+              <tr>
+                {headings.map((h) => (
+                  <th key={h} scope="col">
+                    {h}
+                  </th>
                 ))}
-                <button
-                  className="link"
-                  onClick={() => ask('audit', '复核 ' + sample.drive + ' 的费用和凭证')}
-                >
-                  核对
-                  <ArrowUpRight size={14} />
-                </button>
-              </div>
-            </div>
-          )}
-        </section>
-        <section className="wc-card">
-          <div className="wc-title">
-            <div>
-              <h2>缺陷构成</h2>
-              <span>此前 14 天</span>
-            </div>
-            <a href="#history">
-              追查批次 <ChevronRight size={14} />
-            </a>
+              </tr>
+            </thead>
+            <tbody className="wc-list">
+              {rows.map((v) => {
+                const m =
+                  monitor &&
+                  r.lines.find((l) => l.line === v.line).metrics.find((m) => m.id === v.metric)
+                return (
+                  <tr key={v.id}>
+                    {monitor ? (
+                      <>
+                        <td>{v.line}</td>
+                        <td>
+                          <button className="incident" onClick={(e) => drill(e, v.metric, v.line)}>
+                            {v.title.replace(v.line + ' ', '')}
+                          </button>
+                        </td>
+                        <td>
+                          <strong>
+                            {m.value}
+                            {m.unit}
+                          </strong>
+                        </td>
+                        <td>
+                          {m.direction === 'above' ? '≤' : '≥'} {m.target}
+                          {m.unit}
+                        </td>
+                        <td>{v.time.slice(-5)}</td>
+                        <td title={v.action}>{v.action.split(/[，。]/)[0]}</td>
+                        <td>
+                          <span className={'flag ' + (v.severity === 'high' ? '' : 'med')}>
+                            <i />
+                            {v.severity === 'high' ? '高' : '一般'}
+                          </span>
+                        </td>
+                      </>
+                    ) : (
+                      <>
+                        <td>{v.id}</td>
+                        <td>{v.title}</td>
+                        <td>{v.drive}</td>
+                        <td>{v.amount == null ? '—' : cny(v.amount)}</td>
+                        <td>{v.action}</td>
+                      </>
+                    )}
+                    <td>
+                      {monitor ? (
+                        <a
+                          href="#monitor"
+                          className="link"
+                          onClick={(e) => drill(e, v.metric, v.line)}
+                        >
+                          查看 <ArrowRight size={15} />
+                        </a>
+                      ) : (
+                        <button
+                          className="link"
+                          onClick={() =>
+                            ask('audit', v.id + ' ' + v.drive + ' ' + v.title + '，应该如何复核？')
+                          }
+                        >
+                          查证 <ArrowRight size={15} />
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function Trace({ links, ask, trace }) {
+  const [source, target] = useState('')
+  const sample = links.find((x) => x.source_id === source) || links[0]
+  return (
+    <section className="wc-card wc-route" tabIndex={-1} ref={trace}>
+      <div className="wc-title">
+        <h2>转检凭证追溯</h2>
+        {sample && (
+          <select
+            aria-label="选择转检来源"
+            value={sample.source_id}
+            onChange={(e) => target(e.target.value)}
+          >
+            {links.map((x) => (
+              <option key={x.source_id} value={x.source_id}>
+                {x.line} · {x.reason.split(' · ')[0]} · {x.source_id.split('-').at(-1)}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+      {sample ? (
+        <>
+          <div className="wc-path">
+            {[
+              ['源记录', sample.source_id.split('-').at(-1)],
+              ['拆检工单', sample.job],
+              ['盘号', sample.drive],
+              ['总账凭证', sample.ref || sample.status],
+            ].map(([k, v], idx) => (
+              <React.Fragment key={k}>
+                {idx > 0 && <ArrowRight size={16} />}
+                <div>
+                  <span>{k}</span>
+                  <b>{v}</b>
+                </div>
+              </React.Fragment>
+            ))}
+            <button
+              className="link"
+              onClick={() => ask('audit', '复核 ' + sample.drive + ' 的费用和凭证')}
+            >
+              核对 <ArrowUpRight size={15} />
+            </button>
           </div>
-          {hist.value ? (
-            <>
-              <Distribution result={hist.value} />
-              <div className="wc-hint">
-                {hist.value.start_date.slice(5)} — {hist.value.end_date.slice(5)}
-                　·　独立合成历史，未计入本窗
-              </div>
-            </>
-          ) : (
-            <Pending result={hist} />
-          )}
-        </section>
+          <div className="wc-hint">
+            {sample.reason}　·　{sample.status} {sample.amount != null && cny(sample.amount)}
+          </div>
+        </>
+      ) : (
+        <div className="wc-pending">当前快照没有关联的转检凭证</div>
+      )}
+      <a className="link" href="#report">
+        前往日报复核 <ArrowRight size={16} />
+      </a>
+    </section>
+  )
+}
+
+export function Overview({ data, ask, update, busy, canAdvance, drill, night }) {
+  const { report: r, audit } = data
+  const trace = useRef(null)
+  const alerts = r.lines
+    .flatMap((l) => l.alerts)
+    .sort((a, b) => Number(b.severity === 'high') - Number(a.severity === 'high'))
+  const hist = useGet('history?days=14&line=ALL')
+  return (
+    <div className="dw-overview">
+      <Banner time={r.as_of} />
+      <Kpis
+        history={data.overview_history}
+        lines={r.lines}
+        audit={audit}
+        alerts={alerts}
+        drill={drill}
+      />
+      <div className="frame">
+        <div className="chartgrid">
+          <LinePanel lines={r.lines} drill={drill} night={night} />
+          <BudgetPanel audit={audit} />
+        </div>
+        <ReviewQueue data={data} alerts={alerts} ask={ask} drill={drill} trace={trace} />
+        <div className="chartgrid">
+          <Trace links={r.links} ask={ask} trace={trace} />
+          <section className="wc-card">
+            <div className="wc-title">
+              <h2>缺陷构成</h2>
+              <a href="#history" className="link">
+                追查批次 <ArrowRight size={16} />
+              </a>
+            </div>
+            {hist.value ? (
+              <>
+                <Distribution result={hist.value} />
+                <div className="wc-hint">
+                  {hist.value.start_date.slice(5)} — {hist.value.end_date.slice(5)}
+                  　·　历史样本，未计入本窗
+                </div>
+              </>
+            ) : (
+              <Pending result={hist} />
+            )}
+          </section>
+        </div>
+        {!data.watch_seconds && canAdvance && (
+          <div className="row wrap wc-play">
+            <span>模拟回放　·　{r.as_of}</span>
+            <button onClick={() => update('reset')} disabled={busy}>
+              <RotateCcw size={15} />
+              重置模拟
+            </button>
+            <button disabled={busy || data.tick >= 48} onClick={() => update('advance')}>
+              <FastForward size={15} />
+              {data.tick >= 48 ? '回放已结束' : '推进 10 分钟'}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )
@@ -762,8 +781,11 @@ function Batch({ id, close }) {
     </dialog>
   )
 }
-function HistoryGraph({ result: r }) {
-  const options = axes(r.daily.map((d) => d.date.slice(-5).replace('-', '/')))
+function HistoryGraph({ result: r, night }) {
+  const options = axes(
+    r.daily.map((d) => d.date.slice(-5).replace('-', '/')),
+    night,
+  )
   options.xAxis.boundaryGap = true
   options.tooltip.formatter = (points) => {
     const d = r.daily[points[0].dataIndex]
@@ -785,7 +807,14 @@ function HistoryGraph({ result: r }) {
       data: r.daily.map((d) => ({
         value: d.defect_rate,
         itemStyle: {
-          color: d.defect_rate > r.summary.defect_rate ? '#235dde' : '#adc4ea',
+          color:
+            d.defect_rate > r.summary.defect_rate
+              ? night
+                ? '#83d856'
+                : '#5aaa36'
+              : night
+                ? '#475948'
+                : '#c4d9c0',
           borderRadius: [3, 3, 0, 0],
         },
       })),
@@ -793,13 +822,13 @@ function HistoryGraph({ result: r }) {
     {
       type: 'line',
       symbol: 'none',
-      lineStyle: { width: 1.5, type: 'dashed', color: '#128875' },
+      lineStyle: { width: 1.5, type: 'dashed', color: night ? '#4abde6' : '#008fbc' },
       data: r.daily.map(() => r.summary.defect_rate),
     },
   ]
   return <Chart label="按天汇总不良盘率" options={options} />
 }
-export function History() {
+export function History({ night }) {
   const [days, period] = useState(58)
   const [line, scope] = useState('ALL')
   const [batch, drill] = useState(null)
@@ -850,9 +879,9 @@ export function History() {
                 <h2>每日不良盘率</h2>
                 <span>虚线为所选时段整体不良率 {r.summary.defect_rate}%</span>
               </div>
-              <HistoryGraph result={r} />
+              <HistoryGraph result={r} night={night} />
               <div className="wc-hint">
-                深蓝表示高于所选时段的不良率，生产预警另按 10 分钟窗口判定。
+                亮绿色表示当日不良率高于所选时段的整体水平，生产预警另按 10 分钟窗口判定。
               </div>
             </section>
             <section className="wc-card">

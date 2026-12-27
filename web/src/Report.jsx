@@ -1,23 +1,24 @@
 import React, { useState, useEffect } from 'react'
 import {
   Activity,
+  AlertTriangle,
   ArrowDownToLine,
+  ArrowRight,
+  CalendarDays,
   Check,
+  CheckCircle2,
   ChevronDown,
+  CircleDollarSign,
   ClipboardCheck,
+  FileSpreadsheet,
+  Gauge,
+  HardDrive,
+  Layers,
   Link2,
   Printer,
   RefreshCcw,
+  ScanLine,
   X,
-} from 'lucide-react'
-import {
-  ArrowRight,
-  CheckCircle2,
-  AlertTriangle,
-  Gauge,
-  Layers,
-  FileSpreadsheet,
-  CircleDollarSign,
 } from 'lucide-react'
 import { ShiftTrend, LedgerTrend } from './ReportCharts'
 import './report.css'
@@ -196,18 +197,27 @@ function Mini({ item, index }) {
     2 + i * 5.35,
     high === low ? 10 : 17 - ((v - low) / (high - low)) * 14,
   ])
-  const color = item.status === 'warn' ? '#d36128' : index === 0 ? '#295de7' : '#009984'
   return (
-    <svg viewBox="0 0 64 20" width="64" height="20" aria-hidden="true" className="dw-mini">
-      <polygon fill={color} fillOpacity="0.09" points={[[2, 20], ...points, [61, 20]].join(' ')} />
+    <svg
+      viewBox="0 0 64 20"
+      width="64"
+      height="20"
+      aria-hidden="true"
+      className={'dw-mini c' + index}
+    >
+      <polygon
+        fill="currentColor"
+        fillOpacity="0.1"
+        points={[[2, 20], ...points, [61, 20]].join(' ')}
+      />
       <polyline
         fill="none"
-        stroke={color}
+        stroke="currentColor"
         strokeWidth="1.5"
         strokeLinejoin="round"
         points={points.join(' ')}
       />
-      <circle cx={points.at(-1)[0]} cy={points.at(-1)[1]} r="2" fill={color} />
+      <circle cx={points.at(-1)[0]} cy={points.at(-1)[1]} r="2" fill="currentColor" />
     </svg>
   )
 }
@@ -242,7 +252,7 @@ function Budget({ a, recalc, busy }) {
         </div>
       </div>
       <div className="dw-cap">
-        <div className="dw-rail">
+        <div className="dw-rail" aria-hidden="true">
           <div style={width(Math.min(a.spent, a.budget))} />
           <div style={width(future)} />
           {over && <div style={width(-a.headroom)} />}
@@ -379,6 +389,15 @@ export default function Report({ data, refresh, ask, recalc, busy }) {
   const defects = sum('defects'),
     done = sum('completed'),
     plan = sum('plan')
+  // Archives contain the original counts but no combined history. Use the same tie rule as the monitor.
+  const rate = (key, n, total) => {
+    if (!total) return '—'
+    if (!saved) return units(data.overview_history[key].at(-1))
+    return ((100 * n) / total).toLocaleString('zh-CN', {
+      maximumFractionDigits: 2,
+      roundingMode: 'halfEven',
+    })
+  }
   const matching = alerts.filter((v) => v.metric === choice)
   const severe = alerts.filter((v) => v.severity === 'high').length
   const selected = items[0]
@@ -391,10 +410,15 @@ export default function Report({ data, refresh, ask, recalc, busy }) {
     >
       <div className="dw-top">
         <div>
-          <div className="dw-stamp">
-            <i /> {r.as_of.slice(0, 10)}　/　{r.as_of.slice(11)}　·　{r.source}
+          <div className="brand-label dw-noprint" aria-hidden="true">
+            DAILY REPORT
           </div>
           <h1>工艺与预算综合日报</h1>
+          <div className="dw-stamp">
+            <CalendarDays size={15} aria-hidden="true" />
+            <time dateTime={r.as_of.replace(' ', 'T')}>{r.as_of}</time>
+            <i /> {r.source}
+          </div>
         </div>
         <div className="dw-actions dw-noprint">
           <label className="dw-past">
@@ -447,26 +471,35 @@ export default function Report({ data, refresh, ask, recalc, busy }) {
       )}
       <section className="dw-ribbon">
         <div>
-          <span>本窗完检</span>
+          <span>
+            <HardDrive size={17} aria-hidden="true" />
+            本窗完检
+          </span>
           <strong>
             {units(done)} <small>块</small>
           </strong>
           <span>
-            计划 {plan} 块　·　完成 {units((done / plan) * 100)}%
+            计划 {plan} 块　·　完成 {plan > 0 ? rate('progress', done, plan) + '%' : '—'}
           </span>
         </div>
         <div>
-          <span>两线合并不良盘率</span>
+          <span>
+            <ScanLine size={17} aria-hidden="true" />
+            两线合并不良盘率
+          </span>
           <strong>
-            {units((defects / done) * 100)}
-            <small>%</small>
+            {rate('quality', defects, done)}
+            {done > 0 && <small className="dw-percent">%</small>}
           </strong>
           <span>
             不良 {defects} 块　/　完检 {done} 块
           </span>
         </div>
         <div>
-          <span>活动预警</span>
+          <span>
+            <AlertTriangle size={17} aria-hidden="true" />
+            活动预警
+          </span>
           <strong>
             {alerts.length} <small>条</small>
           </strong>
@@ -475,7 +508,10 @@ export default function Report({ data, refresh, ask, recalc, busy }) {
           </span>
         </div>
         <div>
-          <span>待复核及补证</span>
+          <span>
+            <ClipboardCheck size={17} aria-hidden="true" />
+            待复核及补证
+          </span>
           <strong>
             {active.length} <small>项</small>
           </strong>
@@ -540,7 +576,7 @@ export default function Report({ data, refresh, ask, recalc, busy }) {
               <Gauge size={18} />
               产线对照
             </h2>
-            <span>单线判定　·　橙色为越界值</span>
+            <span>单线判定　·　箭头标示越界方向</span>
           </div>
           <div className="dw-mrow labels">
             <span>当前窗口</span>
@@ -557,6 +593,7 @@ export default function Report({ data, refresh, ask, recalc, busy }) {
               type="button"
               className={'dw-mrow ' + (metric.id === choice ? 'selected' : '')}
               key={metric.id}
+              aria-pressed={metric.id === choice}
               onClick={() => pick(metric.id)}
               title={'查看' + short[metric.id] + '趋势'}
             >
@@ -590,11 +627,11 @@ export default function Report({ data, refresh, ask, recalc, busy }) {
           </div>
           <div className="dw-key">
             <span>
-              <i className="dw-dot c1" />
+              <i className="dw-dot c0" />
               拆检入账 <b>{price(a.booked)}</b>
             </span>
             <span>
-              <i className="dw-dot c2" />
+              <i className="dw-dot c1" />
               其他支出 <b>{price(a.other)}</b>
             </span>
           </div>
@@ -670,7 +707,7 @@ export default function Report({ data, refresh, ask, recalc, busy }) {
             <div className="dw-top">
               <div>
                 <div className="dw-stamp">
-                  <i /> {r.as_of}　·　{r.source}　·　{a.department}
+                  {r.as_of}　·　{r.source}　·　{a.department}
                 </div>
                 <h2>人工复核清单</h2>
               </div>

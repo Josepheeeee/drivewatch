@@ -1,0 +1,686 @@
+main[data-view='monitor'] {
+  --threshold: #db8050;
+  --monitor-gap: clamp(14px, 1.5vw, 20px);
+  --metric-pad: clamp(13px, 1.55vw, 29px);
+}
+
+main[data-view='monitor'] .metrics {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  margin-bottom: calc(var(--monitor-gap) + 2px);
+  background: var(--paper);
+  box-shadow: 0 0 0 100vmax var(--paper);
+  clip-path: inset(0 -100vmax);
+  border-bottom: 1px solid var(--line);
+}
+
+main[data-view='monitor'] .metrics .metric {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  justify-content: stretch;
+  gap: 0 4px;
+  padding: 24px var(--metric-pad) 25px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--secondary);
+  font-weight: 440;
+  outline-offset: -3px;
+}
+
+main[data-view='monitor'] .metrics .metric:first-child {
+  padding-left: 0;
+}
+
+main[data-view='monitor'] .metrics .metric:last-child {
+  padding-right: 0;
+}
+
+main[data-view='monitor'] .metric + .metric::before {
+  content: '';
+  position: absolute;
+  inset: 24px auto 25px 0;
+  border-left: 1px solid var(--line);
+}
+
+main[data-view='monitor'] .metrics .metric:hover {
+  background: var(--stripe);
+}
+
+main[data-view='monitor'] .metric.current::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--brand);
+}
+
+main[data-view='monitor'] .metric-label {
+  white-space: nowrap;
+  font-size: 14px;
+  gap: 8px;
+}
+
+main[data-view='monitor'] .current .metric-label {
+  font-weight: 560;
+  color: var(--primary);
+}
+
+main[data-view='monitor'] :is(.metric-label svg, .detail svg, .empty svg) {
+  color: var(--accent);
+}
+
+main[data-view='monitor'] .metric-num {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 10px 0 8px;
+}
+
+main[data-view='monitor'] .metric strong {
+  color: var(--primary);
+  font-size: clamp(29px, 2.5vw, 42px);
+  line-height: 1.1;
+  font-weight: 510;
+  letter-spacing: -1px;
+}
+
+main[data-view='monitor'] .metric strong small {
+  font-size: 15px;
+  font-weight: 430;
+  color: var(--secondary);
+}
+
+main[data-view='monitor'] .metric strong .percent {
+  font-size: 0.68em;
+  color: var(--primary);
+  margin-left: 2px;
+}
+
+main[data-view='monitor'] .metric .spark {
+  position: static;
+  width: 33%;
+  max-width: 78px;
+}
+
+main[data-view='monitor'] .metric .target {
+  grid-column: 1 / -1;
+  color: var(--subtle);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+main[data-view='monitor'] .metric .status {
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  gap: 5px;
+  padding: 0;
+}
+
+main[data-view='monitor'] .metric .status.warn {
+  color: var(--warning);
+}
+
+main[data-view='monitor'] .metric .status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--signal);
+}
+
+main[data-view='monitor'] .metric .warn i {
+  background: var(--warning);
+}
+
+main[data-view='monitor'] .split {
+  grid-template-columns: minmax(0, 1.79fr) minmax(390px, 1fr);
+  gap: var(--monitor-gap);
+}
+
+main[data-view='monitor'] .split .panel,
+main[data-view='architecture'] .sys-map .wc-card {
+  padding: 23px clamp(19px, 1.96vw, 36px) 21px;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+main[data-view='monitor'] .split h2,
+main[data-view='architecture'] .sys-map h2 {
+  color: var(--primary);
+  font-size: 20px;
+  font-weight: 565;
+  letter-spacing: 0.1px;
+  line-height: 1.42;
+}
+
+main[data-view='monitor'] .plot-range,
+main[data-view='monitor'] .legend {
+  color: var(--secondary);
+  font-size: 13px;
+}
+
+main[data-view='monitor'] .legend {
+  justify-content: space-between;
+  margin-top: 22px;
+}
+
+main[data-view='monitor'] .legend strong {
+  font-size: 15px;
+  font-weight: 560;
+  color: var(--primary);
+}
+
+main[data-view='monitor'] .legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: none;
+  background: var(--signal);
+}
+
+main[data-view='monitor'] .legend b {
+  margin: 0;
+  border-color: var(--threshold);
+}
+
+main[data-view='monitor'] .trend {
+  margin: 12px 0 15px;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+main[data-view='monitor'] .trend text {
+  font-size: 12px;
+  fill: var(--subtle);
+}
+
+main[data-view='monitor'] .trend .tooltip {
+  background: var(--primary);
+  color: var(--paper);
+  border-radius: 0;
+  font-size: 13px;
+  box-shadow: 0 4px 14px #0002;
+}
+
+main[data-view='monitor'] .detail {
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+  padding: 15px 0 0;
+  background: none;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  color: var(--secondary);
+  font-size: 13.5px;
+}
+
+main[data-view='monitor'] .count {
+  color: var(--secondary);
+  font-size: 15px;
+  font-weight: 490;
+  background: none;
+  min-width: auto;
+}
+
+main[data-view='monitor'] .warnlist {
+  margin-top: 15px;
+  max-height: 364px;
+}
+
+main[data-view='monitor'] .warnlist > details {
+  border-top: 1px solid var(--line);
+}
+
+main[data-view='monitor'] .warnlist > details > summary {
+  padding: 13px 0;
+  outline-offset: -2px;
+  color: var(--primary);
+  font-size: 15px;
+  font-weight: 550;
+}
+
+main[data-view='monitor'] .warnlist > details > summary:hover {
+  color: var(--accent);
+}
+
+main[data-view='monitor'] .warnlist summary :is(small, svg:last-child) {
+  color: var(--subtle);
+}
+
+main[data-view='monitor'] .warnlist summary > svg:first-child {
+  color: var(--warning);
+}
+
+main[data-view='monitor'] .warnlist [data-priority='high'] > summary > svg:first-child {
+  color: var(--red);
+}
+
+main[data-view='monitor'] .warning-body,
+main[data-view='monitor'] .warning-body p {
+  color: var(--secondary);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+main[data-view='monitor'] .warning-body b {
+  color: var(--primary);
+}
+
+main[data-view='monitor'] .warning-body .proof summary,
+main[data-view='monitor'] .warning-body .proof summary svg {
+  color: var(--secondary);
+  font-size: 13px;
+}
+
+main[data-view='monitor'] .proof .evidence {
+  background: var(--stripe);
+  color: var(--secondary);
+  padding: 6px 10px;
+}
+
+main[data-view='monitor'] .warnings .empty {
+  color: var(--secondary);
+}
+
+main[data-view='architecture'] .sys-map {
+  --map-gap: clamp(14px, 1.5vw, 20px);
+  color: var(--primary);
+  gap: var(--map-gap);
+
+  & .wc-switch {
+    gap: 22px;
+    padding: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+    border-radius: 0;
+    background: transparent;
+    border-bottom: 1px solid var(--line);
+  }
+  & .wc-switch button {
+    position: relative;
+    padding: 6px 0 9px;
+    font-weight: 440;
+    min-height: 34px;
+    font-size: 14px;
+    color: var(--secondary);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  & .wc-switch button:hover {
+    color: var(--accent);
+  }
+  & .wc-switch button[aria-pressed='true'] {
+    color: var(--primary);
+    font-weight: 560;
+  }
+  & .wc-switch button[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 3px;
+    background: var(--brand);
+  }
+  & .sys-intro {
+    margin-bottom: 20px;
+  }
+  & :is(.sys-intro span, .wc-title span, .sys-tech) {
+    color: var(--secondary);
+    font-size: 13px;
+  }
+  & .sys-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--secondary);
+    font-size: 14px;
+    letter-spacing: 0;
+  }
+  & .sys-label span {
+    color: var(--subtle);
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  & .selected .sys-label,
+  & .selected .sys-label span {
+    color: var(--accent);
+    font-weight: 560;
+  }
+  & .sys-node {
+    --accent: inherit;
+    min-width: 0;
+  }
+  & .sys-node > button {
+    gap: 3px;
+    background: var(--stripe);
+    border-color: transparent;
+    border-radius: 0;
+    padding: clamp(11px, 1.2vw, 21px);
+    overflow-wrap: anywhere;
+  }
+  & .sys-node > button:is(:hover, [aria-pressed='true']) {
+    border-color: var(--brand);
+    background: var(--paper);
+  }
+  & .sys-node > button svg {
+    color: var(--accent);
+  }
+  & .finance > button svg {
+    color: var(--signal2);
+  }
+  & .sys-node button b {
+    color: var(--primary);
+    font-size: 15px;
+    font-weight: 550;
+    line-height: 1.5;
+    margin-top: 7px;
+  }
+  & .sys-node button span {
+    font-size: 13px;
+    color: var(--secondary);
+    font-weight: 410;
+  }
+  & .sys-node .sys-arrow,
+  & .sys-dots {
+    color: var(--subtle);
+  }
+  & .sys-finish {
+    background: #080a09;
+    color: #fff;
+    border-radius: 0;
+    gap: 8px;
+  }
+  & .sys-finish b {
+    font-size: 17px;
+    font-weight: 550;
+  }
+  & .sys-finish span {
+    color: #cfd1d0;
+    font-size: 13px;
+  }
+  & .sys-finish > svg,
+  & .sys-finish a[href] {
+    color: #9ae475;
+  }
+  & .sys-finish a[href] {
+    font-size: 14px;
+    font-weight: 520;
+    gap: 8px;
+  }
+  & .sys-connector {
+    gap: 12px;
+    justify-content: flex-start;
+    padding: 18px 0 0;
+    margin-top: 21px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+    font-weight: 510;
+    background: transparent;
+    color: var(--primary);
+    border-radius: 0;
+  }
+  & .sys-connector span {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--secondary);
+    font-weight: 430;
+    font-size: 13.5px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  & :is(.sys-connector, .sys-statusrow) svg {
+    color: var(--accent);
+  }
+  & .sys-tech {
+    text-align: left;
+    margin: 12px 0 0;
+  }
+  & .sys-tech b {
+    margin-right: 10px;
+    color: var(--primary);
+    font-weight: 510;
+  }
+  & .sys-explain {
+    gap: var(--map-gap);
+  }
+  & .sys-explain p {
+    color: var(--secondary);
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  & .sys-voucher .wc-switch {
+    gap: 4px 19px;
+  }
+  & .sys-voucher .wc-switch button {
+    font-size: 13px;
+  }
+  & :is(.sys-item, .sys-statusrow) {
+    padding: 13px 0;
+    border-color: var(--line);
+    font-size: 14px;
+  }
+  & :is(.sys-item, .sys-statusrow) b {
+    min-width: 0;
+    font-weight: 530;
+  }
+  & :is(.sys-item, .sys-statusrow) :is(small, span) {
+    color: var(--secondary);
+    font-size: 13.5px;
+  }
+  & .sys-status .wc-title {
+    margin-bottom: 8px;
+  }
+}
+
+@media (max-width: 1210px) {
+  main[data-view='monitor'] {
+    --metric-pad: 13px;
+
+    & .split {
+      grid-template-columns: minmax(0, 1.55fr) minmax(345px, 1fr);
+    }
+    & .metric .metric-label {
+      gap: 5px;
+      font-size: 13px;
+    }
+    & .metric .status {
+      font-size: 11.5px;
+    }
+    & .metric .target {
+      font-size: 12px;
+    }
+  }
+}
+
+@media (max-width: 1010px) {
+  main[data-view='monitor'] {
+    & .metric .metric-label {
+      grid-column: 1 / -1;
+    }
+    & .metric .status {
+      grid-row: 3;
+      grid-column: 2;
+      font-size: 11px;
+      gap: 4px;
+    }
+    & .metric .target {
+      grid-row: 3;
+      grid-column: 1;
+    }
+    & .metric .target span {
+      display: none;
+    }
+  }
+}
+
+@media (max-width: 960px) {
+  main[data-view='monitor'] .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  main[data-view='monitor'] .warnlist {
+    max-height: none;
+  }
+}
+
+@media (max-width: 905px) {
+  main[data-view='architecture'] .sys-map {
+    & .sys-label {
+      justify-content: center;
+      padding-bottom: 3px;
+    }
+    & .sys-node > button {
+      padding: 13px;
+    }
+    & .sys-intro span {
+      display: block;
+    }
+    & .sys-node .sys-arrow,
+    & .sys-dots {
+      top: calc(100% + 19px);
+    }
+    & .sys-finish {
+      gap: 8px 16px;
+      padding: 18px;
+    }
+  }
+}
+
+@media (max-width: 840px) {
+  main[data-view='monitor'] {
+    & .metrics {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    & .metrics .metric {
+      grid-column: span 2;
+      padding-block: 16px;
+    }
+    & .metric + .metric::before {
+      inset-block: 16px;
+    }
+    & .metrics .metric:nth-child(n + 4) {
+      grid-column: span 3;
+      border-top: 1px solid var(--line);
+    }
+    & .metrics .metric:nth-child(3) {
+      padding-right: 0;
+    }
+    & .metrics .metric:nth-child(4) {
+      padding-left: 0;
+    }
+    & .metrics .metric:nth-child(4)::before {
+      display: none;
+    }
+  }
+}
+
+@media (max-width: 650px) {
+  main[data-view='monitor'] .split .panel,
+  main[data-view='architecture'] .sys-map .wc-card {
+    padding: 17px 15px;
+  }
+  main[data-view='monitor'] .split h2,
+  main[data-view='architecture'] .sys-map h2 {
+    font-size: 18px;
+  }
+  main[data-view='monitor'] {
+    & .metrics .metric:nth-child(n) {
+      grid-column: span 3;
+      padding: 14px var(--metric-pad);
+    }
+    & .metrics .metric:nth-child(odd) {
+      padding-left: 0;
+    }
+    & .metrics .metric:nth-child(even),
+    & .metrics .metric:last-child {
+      padding-right: 0;
+    }
+    & .metrics .metric:nth-child(odd)::before {
+      display: none;
+    }
+    & .metrics .metric:nth-child(even)::before {
+      display: block;
+    }
+    & .metrics .metric:nth-child(3) {
+      border-top: 1px solid var(--line);
+    }
+    & .metrics .metric:last-child {
+      grid-column: 1 / -1;
+    }
+    & .metric:last-child .spark {
+      max-width: 110px;
+    }
+    & .metric strong {
+      font-size: 26px;
+    }
+    & .metric-num {
+      margin-block: 8px 6px;
+    }
+    & .legend {
+      margin-top: 15px;
+      font-size: 12px;
+    }
+    & .legend .row {
+      gap: 5px;
+    }
+    & .detail {
+      grid-template-columns: 16px 1fr;
+      align-items: start;
+    }
+    & .detail > svg {
+      margin-top: 3px;
+    }
+    & .detail .link {
+      grid-column: 2;
+      justify-self: start;
+    }
+    & .plot-range {
+      font-size: 12px;
+    }
+  }
+  main[data-view='architecture'] .sys-map {
+    & .sys-connector span {
+      flex: 1 0 100%;
+      gap: 4px;
+      align-items: flex-start;
+      flex-direction: column;
+      padding-left: 28px;
+      text-align: left;
+    }
+    & .sys-connector span svg {
+      transform: rotate(90deg);
+    }
+    & .sys-node button b {
+      font-size: 14px;
+    }
+    & .sys-node button span {
+      font-size: 12px;
+    }
+    & .sys-voucher .sys-item small {
+      flex-basis: 100%;
+    }
+    & .sys-voucher .sys-item b {
+      text-align: left;
+    }
+  }
+}
+
+@media (max-width: 370px) {
+  main[data-view='monitor'] {
+    --metric-pad: 9px;
+
+    & .metric .target {
+      font-size: 11px;
+    }
+    & .metric .status i {
+      display: none;
+    }
+  }
+}

@@ -5,7 +5,6 @@ import {
   Workflow,
   Network,
   ArrowRight,
-  BookOpen,
   Calculator,
   ShieldCheck,
   Cpu,
@@ -17,7 +16,6 @@ import {
   Database,
   Mail,
   HardDrive,
-  CheckCheck,
   Fingerprint,
   CircleDot,
 } from 'lucide-react'
@@ -107,10 +105,10 @@ export default function SystemMap({ data, ask, session }) {
     <div className="wc-content sys-map">
       <div className="wc-head">
         <div>
-          <h1>一条预警，怎样进入晨会日报？</h1>
-          <div>工艺与账务独立计算，用转检单连接。两个 Agent 只负责查证。</div>
+          <h1>系统架构</h1>
+          <div>工艺监控与成本审计分别计算，通过转检单关联。两个 Agent 只读查证。</div>
         </div>
-        <div className="wc-switch">
+        <div className="wc-switch" role="group" aria-label="架构视图">
           {['看业务', '看技术'].map((x, i) => (
             <button key={x} aria-pressed={tech === !!i} onClick={() => setTech(!!i)}>
               {x}
@@ -120,34 +118,43 @@ export default function SystemMap({ data, ask, session }) {
       </div>
       <section className="wc-card sys-top">
         <div className="sys-intro">
-          <b>两条业务流程</b>
+          <h2>{tech ? '数据处理流程' : '两条业务流程'}</h2>
           <span>
-            {tech ? '仅查询时运行 LangGraph，报表不依赖模型' : '从左到右看，每列都可以点开'}
+            {tech ? '仅在查询时运行 LangGraph，报表由规则生成' : '选择流程节点，查看对应操作与依据'}
           </span>
         </div>
         <div className="sys-flow">
           {circuit.map((column, i) => (
             <div className={'sys-col ' + (step === i ? 'selected' : '')} key={i}>
               <div className="sys-label">
-                0{i + 1}　{['输入', '校验与计算', '自动处理', '按需查询'][i]}
+                <span>0{i + 1}</span>
+                {['输入', '校验与计算', '自动处理', '按需查询'][i]}
               </div>
               {column.map(([Icon, name, caption, stack, spec], k) => (
                 <div key={name} className={'sys-node ' + (k ? 'finance' : '')}>
-                  <button onClick={() => show(i)} aria-pressed={step === i}>
-                    <Icon size={22} />
+                  <button
+                    onClick={() => show(i)}
+                    aria-pressed={step === i}
+                    aria-controls="sys-stage"
+                  >
+                    <Icon size={20} />
                     <b>{tech ? stack : name}</b>
                     <span>{tech ? spec : caption}</span>
                   </button>
                   {i < 2 && <ArrowRight size={18} className="sys-arrow" />}
-                  {i === 2 && <span className="sys-dots">···</span>}
+                  {i === 2 && (
+                    <span className="sys-dots" aria-hidden="true">
+                      ···
+                    </span>
+                  )}
                 </div>
               ))}
             </div>
           ))}
           <div className="sys-finish">
             <FileBarChart size={27} />
-            <b>综合日报</b>
-            <span>异常 + 预算</span>
+            <b>晨会日报</b>
+            <span>异常与预算</span>
             <span>人工复核</span>
             <span>保存版本</span>
             <a href="#report">
@@ -157,10 +164,15 @@ export default function SystemMap({ data, ask, session }) {
         </div>
         <div className="sys-connector">
           <Link2 size={17} />
-          转检单关联{' '}
-          <span>
-            {link ? link.source_id + '　→　' + link.job + '　→　' + link.ref : '本窗口无可核实关联'}
-          </span>
+          转检单关联
+          {link ? (
+            <span>
+              {link.source_id} <ArrowRight size={14} /> {link.job} <ArrowRight size={14} />{' '}
+              {link.ref}
+            </span>
+          ) : (
+            <span>本窗口无可核实关联</span>
+          )}
         </div>
         {tech && (
           <div className="sys-tech">
@@ -170,7 +182,7 @@ export default function SystemMap({ data, ask, session }) {
         )}
       </section>
       <div className="sys-explain">
-        <section className="wc-card">
+        <section className="wc-card" id="sys-stage">
           <div className="wc-title">
             <h2>{stage[step][0]}</h2>
             <span>{step + 1} / 4</span>
@@ -179,7 +191,7 @@ export default function SystemMap({ data, ask, session }) {
           {step === 1 && link ? (
             <div className="sys-voucher">
               {r.links.length > 1 && (
-                <div className="wc-switch">
+                <div className="wc-switch" role="group" aria-label="选择转检记录">
                   {r.links.map((v, i) => (
                     <button key={v.source_id} aria-pressed={i === sample} onClick={() => pick(i)}>
                       {v.line} {v.reason.split(' · ')[0]}

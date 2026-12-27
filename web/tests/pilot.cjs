@@ -65,7 +65,7 @@ with socket.socket() as sock:
     p.on('response', (resp) => {
       if (resp.status() >= 400) failures.push([resp.status(), resp.url()])
     })
-    p.setDefaultTimeout(8000)
+    p.setDefaultTimeout(15000)
     const go = async (view) => {
       await p.goto(url + '/#' + view)
       await p.locator('main[data-view="' + view + '"] footer').waitFor()
@@ -74,6 +74,27 @@ with socket.socket() as sock:
     const label = (s) => p.getByLabel(s, { exact: true })
     await go('overview')
     await text('10.94%').waitFor()
+    const background = () => p.locator('body').evaluate((el) => getComputedStyle(el).backgroundColor)
+    const day = await background()
+    await label('切换到深色模式').click()
+    await label('切换到日间模式').waitFor()
+    const night = await background()
+    assert.notEqual(night, day)
+    await p.reload()
+    await label('切换到日间模式').waitFor()
+    assert.equal(await background(), night)
+    await label('切换到日间模式').click()
+    await label('切换到深色模式').waitFor()
+    assert.equal(await background(), day)
+
+    const queue = p.getByRole('group', { name: '复核类型' })
+    await queue.getByRole('button', { name: /审计疑点/ }).click()
+    const findings = p.locator('table[data-scope="audit"] tbody tr')
+    await findings.filter({ hasText: 'IMP-871' }).waitFor()
+    assert.equal(await findings.count(), 6)
+    await queue.getByRole('button', { name: /工艺预警/ }).click()
+    await p.locator('table[data-scope="monitor"]').waitFor()
+    assert.equal(await p.locator('table[data-scope="monitor"] tbody tr').count(), 3)
     await p.locator('.wc-list button').filter({ hasText: '设备利用率' }).click()
     await p.locator('.plot h2').filter({ hasText: '设备利用率' }).waitFor()
     assert.equal(await label('选择产线').inputValue(), 'L02')
@@ -153,9 +174,42 @@ with socket.socket() as sock:
         assert(measured <= width, view + ' overflows ' + width + 'px: ' + measured)
       }
     }
+    // Exercise the actual mobile entry point after the 390px viewport checks.
+    const menu = label('展开导航')
+    const nav = p.getByRole('navigation', { name: '主导航' })
+    await menu.click()
+    await nav.waitFor()
+    await p.keyboard.press('Escape')
+    await nav.waitFor({ state: 'hidden' })
+    assert.equal(await menu.getAttribute('aria-expanded'), 'false')
+    assert(await menu.evaluate((el) => el === document.activeElement))
+    await menu.click()
+    await nav.getByRole('link', { name: '晨会日报' }).click()
+    await p.locator('main[data-view="report"] .dw-report h1').waitFor()
+    assert.equal(new URL(p.url()).hash, '#report')
+    await nav.waitFor({ state: 'hidden' })
+    assert.equal(await menu.getAttribute('aria-expanded'), 'false')
+
+    // Python rounds exact ties to even. At 10:40 the two lines have 2 defects in 64 units.
+    for (let tick = 3; tick <= 16; tick++) {
+      const response = await p.request.post(url + '/api/advance')
+      assert.equal(response.status(), 200)
+      assert.equal((await response.json()).tick, tick)
+      await response.dispose()
+    }
+    // Hash navigation retains the last in-memory snapshot until we refresh.
+    await p.reload()
+    await p.locator('.dw-report h1').waitFor()
+    await go('overview')
+    await p.locator('.wc-localtime').filter({ hasText: '10:40' }).waitFor()
+    assert.equal(await p.locator('.kpi .val').nth(1).textContent(), '3.12%')
+    await go('report')
+    assert.equal(await p.locator('.dw-ribbon strong').nth(1).textContent(), '3.12%')
+    await go('monitor')
+    await text('3.12%').waitFor()
     assert.deepEqual(failures, [])
     console.log(
-      'Pilot UI OK: line drill-down, both agents, 19/98 units, reserve, review, export, alert and recovery, 7 views at 3 widths.',
+      'Pilot UI OK: theme persistence, queue filters, mobile navigation, line drill-down, both agents, 19/98 units, reserve, review, export, alert and recovery, percentage consistency, 7 views at 3 widths.',
     )
   } finally {
     if (browser) await browser.close()

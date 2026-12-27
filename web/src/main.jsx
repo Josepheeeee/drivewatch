@@ -1,9 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  Disc3,
-  LayoutDashboard,
-  Wallet,
   Mail,
   Clock3,
   RotateCcw,
@@ -20,15 +17,17 @@ import {
   ChevronDown,
   Factory,
   ArrowRight,
-  Layers,
 } from 'lucide-react'
+import './style.css'
+import './workcell.css'
+import './brand.css'
+import './cost-theme.css'
 import Monitor from './Monitor.jsx'
 import Audit from './Audit.jsx'
-import './style.css'
 import Report from './Report.jsx'
-import { Navigation, desktopTabs, Overview, History, useGet } from './Workcell'
+import { Navigation, desktopTabs, useTheme } from './Brand'
+import { Overview, History, useGet } from './Workcell'
 import SystemMap from './SystemMap'
-import './workcell.css'
 
 const tabs = desktopTabs
 const initial = { line: 'ALL', remaining: 320 }
@@ -220,6 +219,7 @@ function tabFromUrl() {
 }
 
 function App() {
+  const [night, choose] = useTheme()
   const [page, go] = useState(tabFromUrl)
   const [monitorMetric, focusMetric] = useState('quality')
   const drill = async (e, metric, line) => {
@@ -240,6 +240,7 @@ function App() {
   useEffect(() => {
     const sync = () => {
       play(false)
+      open(null)
       go(tabFromUrl())
     }
     window.addEventListener('hashchange', sync)
@@ -253,7 +254,7 @@ function App() {
   const [agent, open] = useState(null)
   const ask = (role, question) => {
     play(false)
-    open({ role, question })
+    open({ role, question, data, params: page === 'monitor' ? params : { ...params, line: 'ALL' } })
   }
   async function update(action = 'dashboard', changes = {}) {
     if (busy) return
@@ -305,7 +306,7 @@ function App() {
   const role = auditing ? 'audit' : 'monitor'
   return (
     <>
-      <Navigation page={page} data={data} ask={ask} busy={busy} session={session} />
+      <Navigation page={page} data={data} ask={ask} busy={busy} night={night} choose={choose} />
       <main className="frame" data-view={page} data-review={canReview ? 'active' : 'locked'}>
         {error && (
           <div className="row error" role="alert">
@@ -339,10 +340,15 @@ function App() {
             {['monitor', 'mail', 'audit'].includes(page) && (
               <div className="heading row spread wrap">
                 <div>
-                  <h1>
-                    {auditing ? '季度成本审计' : page === 'mail' ? '模拟收件箱' : '工艺监控看板'}
-                  </h1>
-                  <div className="row subtle">
+                  <span className="brand-label">
+                    {auditing
+                      ? 'COST AUDIT'
+                      : page === 'mail'
+                        ? 'NOTIFICATIONS'
+                        : 'PROCESS MONITORING'}
+                  </span>
+                  <h1>{auditing ? '季度成本审计' : page === 'mail' ? '模拟收件箱' : '工艺监控'}</h1>
+                  <div className="row subtle wc-localtime">
                     <Clock3 size={14} />
                     {auditing ? data.audit.as_of : data.monitor.as_of}
                     <span className="separator" />
@@ -414,6 +420,7 @@ function App() {
             )}
             {page === 'overview' ? (
               <Overview
+                night={night}
                 drill={drill}
                 data={data}
                 ask={ask}
@@ -424,7 +431,7 @@ function App() {
             ) : page === 'architecture' ? (
               <SystemMap data={data} ask={ask} session={session} />
             ) : page === 'history' ? (
-              <History />
+              <History night={night} />
             ) : page === 'report' ? (
               <Report
                 data={data}
@@ -445,21 +452,27 @@ function App() {
             ) : (
               <Inbox mail={data.mail} />
             )}
-            <footer className="row">
-              <Layers size={14} />
-              硬盘拆检流程模拟
-              <span className="separator" />
-              {data.report.source === '外部快照' ? '已导入快照' : data.report.source}
-              {page === 'monitor' && params.line === 'ALL' && '，指标显示汇总值，预警按产线判断'}
+
+            <footer className="row spread wrap">
+              <span>
+                DriveWatch　/　{data.report.source === '外部快照' ? '已导入快照' : data.report.source}{' '}
+                · 本地通知
+              </span>
+              {session?.controlled && (
+                <span>
+                  {session.user} ·{' '}
+                  {{ viewer: '查看权限', reviewer: '复核权限', operator: '操作权限' }[session.role]}
+                </span>
+              )}
+              <span>
+                {page === 'overview'
+                  ? '每 10 分钟采样　·　双线汇总'
+                  : page === 'monitor' && params.line === 'ALL'
+                    ? '指标显示汇总值，预警按产线判断'
+                    : '工艺工程部　·　硬盘拆检'}
+              </span>
             </footer>
-            {agent && (
-              <Agent
-                {...agent}
-                data={data}
-                params={page === 'monitor' ? params : { ...params, line: 'ALL' }}
-                close={() => open(null)}
-              />
-            )}
+            {agent && <Agent {...agent} close={() => open(null)} />}
           </>
         )}
       </main>
