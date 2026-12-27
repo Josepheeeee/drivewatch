@@ -31,6 +31,11 @@ class Published:
                     raise
                 return None
 
+    def current_tick(self) -> int:
+        """Read the matching clock without initializing or publishing a dashboard."""
+        version = self._revision()
+        return version[1] if version and version[0] == dataset_id() else 0
+
     def get(self, view, build):
         # Coalesce cold reads. A concurrent reviewer/worker still commits independently.
         with self.lock:
@@ -42,7 +47,8 @@ class Published:
                 view.line,
                 view.price,
                 view.remaining,
-                bool(os.getenv("PROCESS_MODEL")),
+                bool(os.getenv("PROCESS_MODEL", "").strip()),
+                os.getenv("PROCESS_ALLOW_EXTERNAL_MODEL", ""),
             )
             if version and version[0] == source and key in self.cache:
                 self.hits += 1

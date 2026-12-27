@@ -8,6 +8,9 @@ from decimal import Decimal
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
+from processlab.image_trace import (
+    FAULT_KEYWORDS, MAX_DRIVE_ID, MAX_KEYWORD, MAX_WINDOW_DAYS,
+)
 from processlab.ledger import load_ledger, quarter
 from processlab.monitor import window_records
 from react_agent.context import Context
@@ -24,6 +27,24 @@ _LINE = re.compile(r"(?<![a-z])l\s*([0-9]+)(?![a-z0-9])")
 _ID = re.compile(
     r"(?<![a-z0-9])(?:(?:hd|jc|imp|mat)[- ]?\d+|[a-z]{2,16}[-_]\d+)(?![a-z0-9])"
 )
+_IMAGE = re.compile(
+    r"图像|图片|查图|找图|补回|截图|影像|照片|(?<![a-z])(?:image|photo|screenshot|picture)s?(?![a-z])"
+)
+_IMAGE_SN = re.compile(
+    r"(?<![a-z0-9])(?:sim[-_ ]?l\d{1,2}[-_ ]?\d{8}[-_ ]?d\d+|"
+    r"(?:(?:s/?n|serial)[-_: ]*)?hdd?[-_ ]?\d+|s/?n[-_: ]*\d+|"
+    r"[a-z]{2,16}[-_]\d+|hd-[a-z][a-z0-9]*)(?![a-z0-9])",
+    re.IGNORECASE,
+)
+_WINDOW = re.compile(
+    r"(?:±|前后|窗口|within|date_window_days\s*[=:])\s*([+-]?\d+(?:\.\d+)?)"
+    r"\s*(?:天|日|days?)?"
+)
+_KEYWORD = re.compile(
+    r"(?:关键词|关键字|故障码|keyword|fault\s*code)\s*[:=]?\s*[\"'“]?([\w.-]+?)"
+    r"(?=的|图像|图片|截图|影像|补回|查图|查询|[^\w.-]|$)"
+)
+_FILENAME = re.compile(r"(?<![a-z0-9])([a-z0-9_.-]+\.png)(?![a-z0-9])", re.I)
 _NUMBER = r"[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
 _UNIT = re.compile(rf"(?<![\d.+-])({_NUMBER})\s*(元|块|个|台|片|盘)")
 _PRICE = re.compile(
@@ -36,6 +57,36 @@ _COUNT = re.compile(
 
 def _text(question: str) -> str:
     return unicodedata.normalize("NFKC", question).lower().strip().replace("−", "-")
+
+
+def image_queries(question: str) -> list[dict]:
+    """Resolve the same bounded image filters for rules and model evidence."""
+    q = _text(question)
+    if not _IMAGE.search(q):
+        return []
+    windows = set(_WINDOW.findall(q))
+    days = 1
+    if windows:
+        value = next(iter(windows))
+        days = int(value) if len(windows) == 1 and "." not in value else -1
+    if match := _FILENAME.search(q) or _KEYWORD.search(q):
+        keyword = match[1]
+    elif code := re.search(r"(?<![a-z0-9])e[-_]?\d+(?![a-z0-9])", q):
+        keyword = code[0].upper()
+    else:
+        keyword = next((w for w in FAULT_KEYWORDS if w.casefold() in q), "")
+    # Preserve camera spelling: changing case can turn fuzzy recovery into an exact hit.
+    text = _FILENAME.sub("", unicodedata.normalize("NFKC", question))
+    drives = dict.fromkeys(_IMAGE_SN.findall(text))
+    return [
+        {"drive_id": drive, "date_window_days": days, "keyword": keyword}
+        for drive in drives or [""]
+    ]
+
+
+def image_needs_alerts(q: str) -> bool:
+    # A fault name such as 读取异常 is a search filter, not an alert request.
+    return any(word in q for word in ("告警", "预警", "晨会", "alert"))
 
 
 def _lines(q):
@@ -148,13 +199,30 @@ def prepare(role: str, question: str, ctx: Context) -> tuple[Context, str | None
     q = _text(question)
     if not q:
         return ctx, "请先输入要核查的问题。"
-    if _unsupported_time(q, role, ctx):
+    images = image_queries(question)
+    scope = _WINDOW.sub("", _IMAGE_SN.sub("", _FILENAME.sub("", q))) if images else q
+    if _unsupported_time(scope, role, ctx):
         return ctx, "不支持指定的日期或时间。请使用当前模拟窗口或本季度审计快照。"
-    lines = _lines(q)
+    lines = _lines(scope)
     if lines - {"L01", "L02"} or re.search(r"(?<![a-z])l[-_a-z]+\d|产线[3-9]", q):
         return ctx, "不支持该产线，请选择 L01 或 L02。"
     if re.search(r"发邮件|发送通知|修改账|删除记录|批准付款|直接扣款", q):
         return ctx, "当前只能查询和试算，无法发信或改动账目。"
+    if images:
+        if role != "monitor":
+            return ctx, "请切换到工艺监控查询缺陷图像。"
+        if re.search(r"预算|余额|结余|超支|报销|入账|凭证|费用|单价|成本", q):
+            return ctx, "请分开查询图像与费用，账目请切换到成本审计。"
+        if len(images) > 4:
+            return ctx, "一次最多支持四块硬盘，请分批查询。"
+        if not 0 <= images[0]["date_window_days"] <= MAX_WINDOW_DAYS:
+            return ctx, f"图像日期窗口应为 0 至 {MAX_WINDOW_DAYS} 天。"
+        if len(images[0]["keyword"]) > MAX_KEYWORD or any(
+            len(item["drive_id"]) > MAX_DRIVE_ID for item in images
+        ):
+            return ctx, "盘号或关键词过长，请缩短后再查。"
+        line = "ALL" if len(lines) == 2 else next(iter(lines), ctx.line)
+        return replace(ctx, line=line), None
     if role == "monitor":
         if _business_ids(q) or re.search(
             "季度预算|余额|结余|超支|报销|待入账|审计凭证", q
@@ -246,7 +314,8 @@ def offline(role: str, state: State) -> AIMessage:
     )
     if start == -1:
         return AIMessage(content="请先输入要核查的问题。")
-    q = _text(str(state.messages[start].content))
+    question = str(state.messages[start].content)
+    q = _text(question)
     results = [m for m in state.messages[start + 1 :] if isinstance(m, ToolMessage)]
     by_name = {m.name: m for m in results}
 
@@ -263,6 +332,14 @@ def offline(role: str, state: State) -> AIMessage:
         return batch(tool, [{}])
 
     if role == "monitor":
+        if images := image_queries(question):
+            if not results:
+                return batch("trace_drive_images", images)
+            if image_needs_alerts(q) and "inspect_alerts" not in by_name:
+                return call("inspect_alerts")
+            return AIMessage(
+                content="图像追溯补回\n" + "\n".join(str(m.content) for m in results)
+            )
         if not results:
             return call("line_summary")
         compare = _compare(q)

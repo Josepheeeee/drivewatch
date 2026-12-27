@@ -22,7 +22,7 @@ from contextlib import closing, asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from processlab.published import Published
 from processlab.access import install
 from fastapi.staticfiles import StaticFiles
@@ -33,8 +33,9 @@ from processlab.ledger import load_ledger
 from processlab.mail_delivery import deliver_once
 from processlab.monitor import monitor_report
 from processlab.history import history_overview, history_batch
+from processlab import image_trace, mcp_server
 from react_agent.context import Context
-from react_agent.graph import investigate
+from react_agent.graph import investigate, model_allowed
 
 ROOT = Path(__file__).resolve().parents[2]
 Line = Literal["ALL", "L01", "L02"]
@@ -159,7 +160,9 @@ def dashboard(path: Path, view: View, action: str):
         "audit": audit,
         "mail": mail,
         "report": report,
-        "mode": "model" if os.getenv("PROCESS_MODEL") and not external() else "offline",
+        "mode": "model"
+        if os.getenv("PROCESS_MODEL", "").strip() and model_allowed()
+        else "offline",
     }
 
 
@@ -291,6 +294,43 @@ def create_app(db_path=None):
     def batch_lookup(batch: str):
         return history_batch(batch)
 
+    @app.get("/api/images/trace")
+    def trace_images(
+        drive_id: Annotated[
+            str, Query(max_length=image_trace.MAX_DRIVE_ID, pattern=image_trace.TEXT_PATTERN)
+        ] = "",
+        keyword: Annotated[
+            str, Query(max_length=image_trace.MAX_KEYWORD, pattern=image_trace.TEXT_PATTERN)
+        ] = "",
+        date_window_days: Annotated[int, Query(ge=0, le=image_trace.MAX_WINDOW_DAYS)] = 1,
+        format: Literal["json", "csv"] = "json",
+    ):
+        report = image_trace.trace_images(drive_id, date_window_days, keyword)
+        if format == "csv":
+            return Response(
+                image_trace.audit_csv(report),
+                media_type="text/csv",
+                headers={"Content-Disposition": 'attachment; filename="image-trace.csv"'},
+            )
+        return report
+
+    def mcp_context(name: str) -> Context | None:
+        if name in {"line_summary", "inspect_alerts", "metric_history"}:
+            return Context(tick=published.current_tick())
+        return None
+
+    @app.post("/api/mcp")
+    async def mcp(request: Request):
+        body = bytearray()
+        async for chunk in request.stream():
+            if len(body) + len(chunk) > mcp_server.MAX_MESSAGE_BYTES:
+                raise HTTPException(413, "MCP 请求过大")
+            body.extend(chunk)
+        reply = await asyncio.to_thread(
+            mcp_server.handle_message, bytes(body), request.state.tool_scope, mcp_context
+        )
+        return Response(status_code=204) if reply is None else JSONResponse(reply)
+
     @app.get("/api/dashboard")
     def read(view: Annotated[View, Depends()]):
         payload = published.get(
@@ -312,6 +352,8 @@ def create_app(db_path=None):
 
     @app.post("/api/agent")
     async def agent(req: Investigation, request: Request):
+        if request.state.tool_scope not in {"all", req.role}:
+            raise HTTPException(403, "当前账号无权查询该角色")
         if not req.question.strip():
             raise HTTPException(status_code=422, detail="请输入问题")
         context = Context(

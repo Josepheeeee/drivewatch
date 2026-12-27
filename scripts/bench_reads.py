@@ -1,4 +1,4 @@
-"""Local HTTP read benchmark. No configurable endpoint or external input path."""
+"""Isolated loopback read benchmark and dashboard cache / review-write ablation."""
 
 import argparse
 from collections import Counter
@@ -29,8 +29,17 @@ PLAN = ("dashboard", "history", "reports", "report", "history",
 DASHBOARD = "/api/dashboard?line=ALL&price=45&remaining=320"
 HISTORY = "/api/history?days=14&line=ALL"
 CHILD = """
-import socket, sys, uvicorn
-listener = socket.socket(fileno=int(sys.argv[1]))
+import socket, sys
+if sys.platform == "win32":
+    listener = socket.fromshare(sys.stdin.buffer.read())
+else:
+    listener = socket.socket(fileno=int(sys.argv[1]))
+if sys.argv[2] == "uncached":
+    # Set the byte cap only in this child before server.create_app constructs its cache.
+    from functools import partial
+    from processlab import published
+    published.Published = partial(published.Published, cap_bytes=0)
+import uvicorn
 config = uvicorn.Config("processlab.server:app", host="127.0.0.1", workers=1,
     access_log=False, log_level="error", proxy_headers=False)
 uvicorn.Server(config).run(sockets=[listener])
@@ -57,7 +66,9 @@ def _inputs():
 def _env(directory):
     # Discard proxy, tracing, user data sources, watcher and authentication settings.
     return {
+        **({"SystemRoot": os.environ["SystemRoot"]} if os.name == "nt" else {}),
         "PATH": os.defpath, "PYTHONPATH": str(ROOT / "src"), "PYTHONNOUSERSITE": "1",
+        "PYTHONUTF8": "1", "TEMP": str(directory), "TMP": str(directory),
         "PYTHONDONTWRITEBYTECODE": "1", "HOME": str(directory), "TMPDIR": str(directory),
         "PROCESS_DB": str(directory / "local.sqlite3"),
         "DRIVEWATCH_LEDGER_DIR": str(LEDGER), "DRIVEWATCH_REFERRALS": str(DATA / "large-referrals.csv"),
@@ -66,16 +77,25 @@ def _env(directory):
 
 
 @contextmanager
-def _server():
+def _server(*, uncached: bool = False):
     with tempfile.TemporaryDirectory() as tmp, socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
         sock.bind(("127.0.0.1", 0))
         base = f"http://127.0.0.1:{sock.getsockname()[1]}"
         fd = sock.fileno()
+        # Duplicate the bound socket into the child on either OS. Never release
+        # the port and race a second bind, or pass a Windows handle as a POSIX fd.
+        options = (
+            {"stdin": subprocess.PIPE} if os.name == "nt"
+            else {"stdin": subprocess.DEVNULL, "pass_fds": (fd,)}
+        )
         proc = subprocess.Popen(
-            [sys.executable, "-B", "-c", CHILD, str(fd)], env=_env(Path(tmp)),
-            pass_fds=(fd,), cwd=ROOT, stdin=subprocess.DEVNULL,
+            [sys.executable, "-B", "-c", CHILD, str(fd), "uncached" if uncached else "cached"],
+            env=_env(Path(tmp)), cwd=ROOT, **options,
         )
         try:
+            if os.name == "nt":
+                with proc.stdin:
+                    proc.stdin.write(sock.share(proc.pid))
             sock.close()
             with httpx.Client(base_url=base, trust_env=False, timeout=10) as client:
                 deadline = time.monotonic() + 30
@@ -104,7 +124,15 @@ def _validate(name, payload, expected):
         view = payload if name == "report" else payload["report"]
         if name == "dashboard":
             _require(payload["tick"] == 0 and payload["watch_seconds"] == 0)
-            _require(view["id"] == expected["id"])
+            if "review_version" in expected:
+                # The statement ID changes on commit. A concurrent reader may
+                # observe either side of this round's transaction, never older.
+                item = view["reviews"][0]
+                version = expected["review_version"]
+                _require(item["id"] == expected["review_id"])
+                _require(item["version"] in (version, version + 1))
+            else:
+                _require(view["id"] == expected["id"])
         _require(view["dataset_id"] == expected["dataset_id"] and len(view["lines"]) == 2)
         _require(len(view["links"]) == 2 and view["daily"][-1]["spent"] == 142112.73)
         audit = payload["audit"]
@@ -127,12 +155,32 @@ def _validate(name, payload, expected):
         raise ValueError("未知压测路径")
 
 
-def _stats(rows):
+def _stats(rows, *, p99: bool = False) -> dict:
     samples = sorted(elapsed for _, elapsed, _ in rows)
     errors = Counter(error for _, _, error in rows if error)
-    return {"requests": len(rows), "errors": sum(errors.values()), "error_types": dict(errors),
-            "p50_ms": round(samples[ceil(len(rows) * 0.50) - 1], 3),
-            "p95_ms": round(samples[ceil(len(rows) * 0.95) - 1], 3)}
+    result = {"requests": len(rows), "errors": sum(errors.values()), "error_types": dict(errors)}
+    for percentile in ((50, 95, 99) if p99 else (50, 95)):
+        rank = ceil(len(rows) * percentile / 100)
+        result[f"p{percentile}_ms"] = round(samples[rank - 1], 3)
+    return result
+
+
+def _read(client: httpx.Client, name: str, path: str, expected: dict) -> tuple[str, float, str]:
+    start = time.perf_counter()
+    try:
+        response = client.get(path)
+    except httpx.HTTPError as exc:
+        return name, (time.perf_counter() - start) * 1000, type(exc).__name__
+    elapsed = (time.perf_counter() - start) * 1000
+    error = ""
+    if response.status_code != 200:
+        error = f"HTTP {response.status_code}"
+    else:
+        try:
+            _validate(name, response.json(), expected)
+        except (ValueError, IndexError, TypeError, KeyError, AttributeError):
+            error = "invalid_payload"
+    return name, elapsed, error
 
 
 def _measure(clients, routes, expected):
@@ -144,21 +192,7 @@ def _measure(clients, routes, expected):
         rows = []
         barrier.wait()
         for name in PLAN[index:] + PLAN[:index]:
-            start = time.perf_counter()
-            error = ""
-            try:
-                response = client.get(routes[name])
-                elapsed = time.perf_counter() - start
-                if response.status_code != 200:
-                    error = f"HTTP {response.status_code}"
-                else:
-                    _validate(name, response.json(), expected)
-            except httpx.HTTPError as exc:
-                elapsed = time.perf_counter() - start
-                error = type(exc).__name__
-            except (ValueError, IndexError, TypeError, KeyError, AttributeError):
-                error = "invalid_payload"
-            rows.append((name, elapsed * 1000, error))
+            rows.append(_read(client, name, routes[name], expected))
         return rows, time.perf_counter()
 
     with ThreadPoolExecutor(max_workers=CLIENTS) as pool:
@@ -172,14 +206,18 @@ def _measure(clients, routes, expected):
     }
 
 
+def _clients(stack: ExitStack, base: str, count: int) -> list[httpx.Client]:
+    return [stack.enter_context(httpx.Client(base_url=base, timeout=30, trust_env=False,
+                                             follow_redirects=False)) for _ in range(count)]
+
+
 def run():
     costs, history = _inputs()
     source_hash = hashlib.sha256()
     for path in sorted((ROOT / "src/processlab").glob("*.py")):
         source_hash.update(path.read_bytes())
     with _server() as base, ExitStack() as stack:
-        clients = [stack.enter_context(httpx.Client(base_url=base, timeout=30, trust_env=False,
-                                                     follow_redirects=False)) for _ in range(CLIENTS)]
+        clients = _clients(stack, base, CLIENTS)
         payload = clients[0].get(DASHBOARD).raise_for_status().json()
         report = payload["report"]
         expected = {"id": report["id"], "dataset_id": report["dataset_id"], "scenario": costs["scenario_cny"]}
@@ -201,12 +239,106 @@ def run():
     }
 
 
+def _dashboard_phase(
+    readers: list[httpx.Client], control: httpx.Client, expected: dict, rounds: int,
+    *, review_id: str = "",
+) -> dict:
+    """Release all readers together with one optional reviewer each round."""
+    before = control.get("/api/ops").raise_for_status().json()
+    _require(before["journal_mode"] == "wal" and before["decisions"] == 0)
+    barrier = threading.Barrier(len(readers) + 1, timeout=30)
+    rows = []
+    committed = conflicts = 0
+
+    def read(client: httpx.Client, check: dict) -> tuple[str, float, str]:
+        barrier.wait()
+        return _read(client, "dashboard", DASHBOARD, check)
+
+    with ThreadPoolExecutor(max_workers=len(readers)) as pool:
+        start = time.perf_counter()
+        for version in range(rounds):
+            check = expected.copy()
+            if review_id:
+                check.update(review_id=review_id, review_version=version)
+            reads = [pool.submit(read, client, check) for client in readers]
+            barrier.wait()
+            if review_id:
+                body = {"id": review_id, "version": version, "tick": 0,
+                        "state": "follow_up", "note": f"synthetic review {version + 1}"}
+                receipt = control.post("/api/review", json=body).raise_for_status().json()
+                _require(receipt["id"] == review_id and receipt["version"] == version + 1)
+                committed += 1
+                # Replaying the same version must not produce another decision.
+                retry = control.post("/api/review", json=body)
+                _require(retry.status_code == 409)
+                conflicts += 1
+            rows.extend(task.result() for task in reads)
+        duration = time.perf_counter() - start
+    after = control.get("/api/ops").raise_for_status().json()
+    _require(after["decisions"] == committed)
+    metrics = {
+        **_stats(rows, p99=True),
+        "wall_seconds": round(duration, 4),
+        "requests_per_second": round(len(rows) / duration, 2),
+        "cache_hits": after["cache_hits"] - before["cache_hits"],
+        "cache_misses": after["cache_misses"] - before["cache_misses"],
+    }
+    if review_id:
+        final = control.get(DASHBOARD).raise_for_status().json()["report"]["reviews"][0]
+        _require(final["id"] == review_id and final["version"] == committed)
+        metrics.update(write_success=committed, conflicts_409=conflicts,
+                       journal_mode=after["journal_mode"])
+    return metrics
+
+
+def run_ablation(rounds: int = 4) -> dict:
+    """Compare identical dashboard GETs with and without the published-byte cache."""
+    if type(rounds) is not int or rounds < 1:
+        raise ValueError("压测轮数须为正整数")
+    costs, history = _inputs()
+    phases = {}
+    expected = {}
+    for uncached in (True, False):
+        with _server(uncached=uncached) as base, ExitStack() as stack:
+            control, *readers = _clients(stack, base, CLIENTS + 1)
+            report = control.get(DASHBOARD).raise_for_status().json()["report"]
+            if uncached:
+                expected = {"id": report["id"], "dataset_id": report["dataset_id"],
+                            "scenario": costs["scenario_cny"]}
+            # Establish the first stable cache entry and open all client connections.
+            for client in readers:
+                _validate("dashboard", client.get(DASHBOARD).raise_for_status().json(), expected)
+            metrics = _dashboard_phase(readers, control, expected, rounds)
+            if not metrics["errors"]:
+                _require(metrics["cache_hits"] + metrics["cache_misses"] == metrics["requests"])
+            if uncached:
+                _require(metrics["cache_hits"] == 0)
+                phases["cold_uncached"] = metrics
+            else:
+                _require(metrics["cache_misses"] == 0)
+                phases["warm_cached"] = metrics
+                review = report["reviews"][0]
+                _require(review["id"] and review["version"] == 0)
+                phases["mixed_rw"] = _dashboard_phase(
+                    readers, control, expected, rounds, review_id=review["id"]
+                )
+    _require(_inputs() == (costs, history))
+    return {
+        "synthetic": True, "platform": platform.system(), "python": platform.python_version(),
+        "time_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "dataset_id": expected["dataset_id"], "report_id": expected["id"],
+        "clients": CLIENTS, "rounds": rounds, "server_workers": 1,
+        "errors": sum(phase["errors"] for phase in phases.values()), **phases,
+    }
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="在隔离本机服务上执行 80 个混合 HTTP 查询")
+    parser.add_argument("--ablation", action="store_true", help="对比看板禁用缓存、预热、并发复核写入")
     parser.add_argument("--label", choices=("baseline", "final", "current"), default="current")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    result = run()
+    result = run_ablation() if args.ablation else run()
     print(json.dumps(result, ensure_ascii=False, indent=2))
     if args.out:
         prior = json.loads(args.out.read_text(encoding="utf-8")) if args.out.exists() else {}

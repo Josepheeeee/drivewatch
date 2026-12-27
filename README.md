@@ -149,13 +149,59 @@ L01 比 L02 高 **13.10 个百分点**。先查 L01 的转检记录。要了解�
 | 模块 | 实现与数据边界 |
 | --- | --- |
 | Web 与服务 | React、Vite、ECharts 展示趋势与明细。FastAPI 和 Uvicorn 提供接口，SQLite 使用 WAL 保存回放进度、复核记录和日报版本 |
-| [双 Agent](src/react_agent/graph.py) | 两张只读 LangGraph 图分别开放 3 个监控工具、5 个审计工具。默认按离线规则选择工具，金额计算和预警判定由业务代码执行 |
+| [双 Agent](src/react_agent/graph.py) | 两张只读 LangGraph 图分别开放 4 个监控工具、5 个审计工具。默认按离线规则选择工具，金额计算和预警判定由业务代码执行 |
+| [图像追溯](src/processlab/image_trace.py) | 按盘号和日期核对合成图像索引，补查日期偏移、序列号变体和近似关键词，保留缺失项，支持 JSON 与 CSV 导出 |
+| [MCP 服务](src/processlab/mcp_server.py) | 通过 stdio 或 HTTP JSON-RPC 调用同一组 9 个只读工具。按账号限定角色，逐项校验参数 |
 | [历史质量](docs/HISTORY.md) | 4 个进程生成完检记录，写入 Zstd 压缩的 Parquet 文件，DuckDB 按条件查询。历史完检量与当班拆检费用分开统计 |
 | [当班监控](docs/MONITOR_INPUT.md) | 08:00 至 16:00 共 49 个时间点，每 10 分钟推进一次，可查看 5 项指标最近 12 个窗口的趋势。可接入计划、完检、设备和工单四张表，抽检估价单列 |
 | [季度账本](docs/COSTS_LARGE.md) | 3 个进程生成 2,748 张工单，其中 96 张为获批返工单。2,746 笔入账对应 2,650 块独立硬盘。按作业日选费率，按入账日累计支出 |
 | [数据发布](docs/PUBLISH.md)与交付 | 发布前校验四张监控表、六张账表和可选的[转检表](data/large-referrals.csv)。复算差一分钱即阻止发布。切换来源时若未提供映射，不沿用样例关联。XlsxWriter 生成日报工作簿 |
 
 **为什么区分作业日和入账日？** 试点账本中有 806 笔延后入账。若改用入账日费率，[独立复算](docs/reconciliation.json)显示有 53 笔金额会变化，合计多计 67.09 元。
+
+### 从 Fail 记录追到图像
+
+在工艺监控问答中输入「查图 SIM-L01-05290740-D07」「补回 HD-0002 的截图」或「按故障码 E02 查图」。也可用 `trace images for HD-0001`。监控工具最多预览 16 项，审计接口返回完整明细。
+
+| 示例请求 | 如何核对 |
+| --- | --- |
+| `GET /api/images/trace` | 默认核对 110 项合成请求，106 项精确命中、3 项补回、1 项仍缺失 |
+| `GET /api/images/trace?drive_id=HD-0002&date_window_days=1` | 比较请求日 2026-04-01 和采集日 2026-04-02。将窗口改为 0，此项变为缺失 |
+| `GET /api/images/trace?keyword=scrtch&format=csv` | 按近似文件名词元补查 scratch，逐行核对文件名、故障码、匹配阶段、置信分和依据 |
+
+`generate_archive()` 在内存中生成标记为 `synthetic: true` 的文件索引，覆盖合成回放中的不良盘和示例盘号。它不读取外部相机文件，也不生成图片二进制。指定盘号时按独立的请求清单取日期，仅给关键词时按档案采集日检索。自定义一批盘号和日期可直接调用 Python 函数。
+
+```python
+from processlab.image_trace import audit_csv, trace_images
+
+audit = trace_images(pairs=[("HD-0001", "2026-04-01"), ("SN-HD-02", "2026-04-01")])
+print(audit["exact_hits"], audit["fuzzy_recovered"], audit["still_missing"])
+print(audit_csv(audit))
+```
+
+精确匹配优先。未命中时只在规范化盘号相同且日期偏差不超过窗口的候选中补查。窗口为 0 至 31 天，默认前后 1 天。相似词元的最低得分为 0.8，数字不同的故障码不会相互补回。`confidence` 用于确定候选排序，尚未用真实样本校准。结果保留原请求和匹配到的盘号、日期，`missing` 只表示找不到对应图像。
+
+### MCP 只读接入
+
+在仓库根目录启动 stdio 服务。Windows PowerShell 用以下命令，macOS 和 Linux 可用 `PYTHONPATH=src .venv/bin/python -m processlab.mcp_server --role all`。
+
+```powershell
+$env:PYTHONPATH = '.;src'
+$env:PYTHONUTF8 = '1'
+.venv\Scripts\python.exe -m processlab.mcp_server --role monitor
+```
+
+`--role monitor` 开放 4 项监控查询，`--role audit` 开放 5 项费用查询，默认 `all` 开放两组。每行发送一条 UTF-8 JSON-RPC 2.0 消息。下例可用于握手、列举工具和查图。
+
+```jsonl
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"qa","version":"1"}}}
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+{"jsonrpc":"2.0","id":2,"method":"tools/list"}
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"trace_drive_images","arguments":{"drive_id":"HD-0002"}}}
+{"jsonrpc":"2.0","id":4,"method":"ping"}
+```
+
+正在运行的 FastAPI 服务另提供无状态 `POST /api/mcp`，每次请求发送上面的一条消息，最大 64 KiB。普通响应返回 HTTP 200，通知返回 204。该接口仅提供 JSON-RPC POST，没有 SSE 会话。需要标准客户端传输时使用 stdio。HTTP 监控查询读取当前回放窗口，尚未初始化时与 stdio 一样从第 0 帧开始。审计使用当前账本的默认单价和 320 块计划量。角色由[认证中间件](docs/ACCESS.md)确定，不能用请求参数提升权限。
 
 ## 复现与验收
 
@@ -177,6 +223,7 @@ out=".runtime/eval-$(date +%Y%m%d-%H%M%S)"
 | [离线问答回归](eval/comparison.txt) | 基线账本的 34 道已知单轮题从 22 题通过提升到 34 题通过。覆盖查询范围、金额方向、证据和拒答，仅用于离线规则回归 |
 | [账本独立复算](docs/reconciliation.json) | 从原始表核对费用分项、延迟入账、转检凭证、预算上限和额外预留 |
 | [本机读请求对照](docs/BENCH.md) | 历史两轮混合读取的 P95 从 408.443 ms 降至 18.763 ms |
+| [缓存与读写消融](docs/BENCH.md) | 运行 `scripts/bench_reads.py --ablation`，对同一看板比较禁用响应缓存、预热和并发复核写入三种工况 |
 | [v3 单独测量](docs/bench-v3.json) | 8 个本机客户端预热后发出 80 次混合 GET，P95 为 17.104 ms，0 次错误。总时长仅 0.1305 秒，不能据此推算持续吞吐量 |
 
 [持续集成配置](.github/workflows/ci.yml) · [完整班次测试](tests/test_full_shift.py) · [评测说明](eval/README.md)
@@ -217,12 +264,13 @@ PYTHONPATH=src .venv/bin/python -m processlab.mail_delivery --db .runtime/shift.
 </details>
 
 <details>
-<summary>可选本机模型 · 仅基线账本</summary>
+<summary>可选本机模型与试点账本授权</summary>
 
-已部署兼容接口的本机模型时，可将下方模型名替换为实际名称。模型只参与工具选择，调用失败或证据不足时回退到规则。试点账本与自定义输入始终使用离线规则。
+配置 `PROCESS_MODEL` 后，模型只参与工具选择。端点限于回环地址，业务事实取自工具原文。试点或自定义账本、监控目录、转检表默认禁用模型。只有确认本机模型可以接收问题与工具结果后，才将 `PROCESS_ALLOW_EXTERNAL_MODEL` 设为 `1`、`true` 或 `yes`（忽略首尾空格和大小写）。工具失败、超限或证据范围不符时，用相同参数回退到离线规则。
 
 ```bash
 PROCESS_MODEL='本机模型名' PROCESS_MODEL_URL='http://127.0.0.1:11434/v1' bash start.command
+PROCESS_MODEL='本机模型名' PROCESS_ALLOW_EXTERNAL_MODEL=1 bash launch.command
 ```
 
 </details>

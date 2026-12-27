@@ -24,11 +24,19 @@ from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 ROLES = ("viewer", "reviewer", "operator")
+# Dedicated API credentials are issued explicitly. They must not inherit access
+# to combined reports, stored investigations or any write-capable UI operation.
+SCOPED_ROUTES = {
+    "monitor": {"/api/session", "/api/mcp", "/api/agent", "/api/images/trace"},
+    "audit": {"/api/session", "/api/mcp", "/api/agent"},
+}
+ACCOUNT_ROLES = (*ROLES, *SCOPED_ROUTES)
 MUTATIONS = {
     "/api/review": {"reviewer", "operator"},
     "/api/advance": {"operator"},
     "/api/reset": {"operator"},
-    "/api/agent": set(ROLES),
+    "/api/agent": set(ACCOUNT_ROLES),
+    "/api/mcp": set(ACCOUNT_ROLES),
 }
 HEALTH = {"/health/live", "/health/ready"}
 
@@ -62,7 +70,7 @@ def _validate_users(users):
             _valid_name(name)
             and isinstance(user, dict)
             and set(user) == {"role", "sha256"}
-            and user["role"] in ROLES
+            and user["role"] in ACCOUNT_ROLES
             and isinstance(user["sha256"], str)
             and _DIGEST.fullmatch(user["sha256"])
         ):
@@ -124,7 +132,7 @@ def create_credentials(out, accounts=None, *, from_file=None, revoke=()):
     issued = {}
     for account in accounts:
         name, _, role = account.partition(":")
-        if not _valid_name(name) or role not in ROLES:
+        if not _valid_name(name) or role not in ACCOUNT_ROLES:
             raise ValueError("请按 名称:角色 指定有效账号，local 和 legacy 为保留名称")
         if name in issued or name in removed:
             raise ValueError("同一账号只能指定一次")
@@ -266,6 +274,10 @@ def install(app):
                 if not identity:
                     return deny(401, "请提供有效的访问凭据")
                 request.state.actor, request.state.role = identity
+            role = request.state.role
+            if role in SCOPED_ROUTES and path not in SCOPED_ROUTES[role]:
+                return deny(403, "当前账号仅能查询指定角色的工具")
+            request.state.tool_scope = "all" if role in ROLES else role
             if request.method not in ("HEAD", "GET", "OPTIONS"):
                 origin = request.headers.get("origin")
                 if request.headers.get("sec-fetch-site") == "cross-site" or (
@@ -316,7 +328,7 @@ def main(argv=None):
         "--account",
         action="append",
         metavar="NAME:ROLE",
-        help="新增或轮换个人账号，可重复。可选角色为 viewer、reviewer、operator",
+        help="新增或轮换个人账号，可重复。可选角色为 " + "、".join(ACCOUNT_ROLES),
     )
     parser.add_argument("--from-file", help="保留该文件中未变更账号的摘要")
     parser.add_argument(

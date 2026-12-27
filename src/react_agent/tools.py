@@ -5,6 +5,9 @@ from langgraph.runtime import get_runtime
 from react_agent.context import Context
 from processlab.monitor import monitor_report, window_records, _stats
 from processlab.audit import audit_report
+from processlab.image_trace import trace_images
+
+_IMAGE_PREVIEW = 16
 
 
 def _context():
@@ -49,6 +52,28 @@ def inspect_alerts() -> str:
         )
         or "当前没有活动告警。"
     )
+
+
+@tool
+def trace_drive_images(
+    drive_id: str = "", date_window_days: int = 1, keyword: str = ""
+) -> str:
+    """按盘号或文件名、故障码关键词查合成缺陷图像。日期偏差为 0 至 31 天，默认前后 1 天。"""
+    report = trace_images(drive_id, date_window_days, keyword)
+    lines = [
+        f"合成图像档案 (synthetic=true) · 共 {report['total_pairs']} 项，"
+        f"精确命中 {report['exact_hits']}，模糊补回 {report['fuzzy_recovered']}，"
+        f"仍缺失 {report['still_missing']}。"
+    ]
+    for row in report["records"][:_IMAGE_PREVIEW]:
+        lines.append(
+            f"[{row['drive_id']}] {row['date'] or '日期未知'} · match_stage={row['match_stage']} "
+            f"confidence={row['confidence']:.2f} · {row['evidence_reason']} · "
+            f"{row['filename'] or '无匹配文件'}"
+        )
+    if report["total_pairs"] > _IMAGE_PREVIEW:
+        lines.append(f"仅展示前 {_IMAGE_PREVIEW} 项。完整记录可从 /api/images/trace 按相同条件导出。")
+    return "\n".join(lines)
 
 
 def _history(line, m):
@@ -191,7 +216,7 @@ def budget_capacity() -> str:
 
 
 TOOLS = {
-    "monitor": [line_summary, inspect_alerts, metric_history],
+    "monitor": [line_summary, inspect_alerts, metric_history, trace_drive_images],
     "audit": [
         budget_status,
         reprice_plan,
@@ -204,6 +229,7 @@ LABELS = {
     "line_summary": "产线汇总",
     "inspect_alerts": "告警证据",
     "metric_history": "窗口趋势",
+    "trace_drive_images": "图像追溯补回",
     "budget_status": "部门账面",
     "reprice_plan": "新旧价重估",
     "audit_exceptions": "待复核凭证",

@@ -8,12 +8,27 @@
 
 ```sh
 .venv/bin/python scripts/bench_reads.py --out .runtime/bench-current.json
+.venv/bin/python scripts/bench_reads.py --ablation
 .venv/bin/python -m pytest -q tests/test_bench_reads.py
 ```
 
 [脚本](../scripts/bench_reads.py)在随机空闲端口上绑定 `127.0.0.1`，通过已绑定的套接字启动独立的单进程 Uvicorn 服务，调用真实 FastAPI 路由。临时目录中的 SQLite 在退出时清理。脚本只使用项目内的[合成大账本](COSTS_LARGE.md)、[转检表](../data/large-referrals.csv)和[工艺历史](HISTORY.md)，启动前检查合成标记和账本文件摘要。服务子进程使用独立的环境变量，禁用模型、追踪、后台时钟及外部监控源。客户端禁用环境代理和重定向。
 
 [历史记录](bench.json)分别以 `baseline` 和 `final` 保存两轮实测值、代码摘要、数据标识、日报编号及错误分类。命令默认写入 `current`，可单独保存后续测量。两个历史版本的代码摘要记录了当时 `src/processlab` 目录下按文件名排序的 Python 文件内容。旧版源码未打包在结果文件内，当前代码只能重测当前版本。
+
+## 只改变缓存和复核写入的对照
+
+Windows 可在仓库根目录执行 `.venv\Scripts\python.exe scripts\bench_reads.py --ablation`。父进程绑定随机回环端口后，Windows 用 `socket.share` 和 `socket.fromshare` 把套接字交给子进程，POSIX 沿用 `pass_fds`。两种方式都保留绑定，避免关闭后再次抢占端口。
+
+`run_ablation(rounds=4)` 各轮同时释放 8 个读客户端，固定查询第 0 帧的同一个看板，默认每组计时 32 次。单次延迟计到收到完整响应体，另校验金额、数据版本和复核版本。响应缓存命中与未命中次数取自 `/api/ops` 的前后差值。
+
+| 场景 | 处理与核验 |
+| --- | --- |
+| `cold_uncached` | 独立子进程把看板响应缓存容量置零，每次读取均须重新构建。保留已打开的连接、SQLite 和操作系统缓存 |
+| `warm_cached` | 新服务使用正常缓存容量，连接预热后重复读取，计时段内须全部命中 |
+| `mixed_rw` | 沿用预热服务。每轮与读请求同步提交一次 `POST /api/review`，再用旧版本重试。核对 SQLite WAL、实际提交行数、最终版本、`write_success` 和 `conflicts_409` |
+
+三组均返回读请求 P50、P95 和 P99（毫秒）。预期的 HTTP 409 单独记录，意外写入结果会使脚本失败。混合场景的读请求可能看到本轮提交前或提交后的版本。最近秩法下，32 个样本的 P99 是最大值。计时不包含服务启动，不推断磁盘冷启动耗时或生产容量。省略 `--ablation` 时仍执行下方的 80 次混合 GET。
 
 ## 请求组合与业务核验
 
